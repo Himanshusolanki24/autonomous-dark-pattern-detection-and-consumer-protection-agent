@@ -88,10 +88,10 @@ export default function PrivacyPage() {
 
         <h2 className="mt-10 text-xl font-semibold text-zinc-100">Service providers</h2>
         <p className="mt-3 leading-7">
-          We use Supabase for the database and private file storage, Neo4j for the
-          pattern graph, a language-model provider for classification and planning, and
-          TinyFish for cloud browsing and page fetching. These providers process data
-          only to supply those services. We do not sell personal data.
+          We use Supabase for the database, Neo4j for the pattern graph, a
+          language-model provider for classification and planning, and TinyFish for
+          cloud browsing and page fetching. These providers process data only to supply
+          those services. We do not sell personal data.
         </p>
 
         <h2 className="mt-10 text-xl font-semibold text-zinc-100">Retention and deletion</h2>

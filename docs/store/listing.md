@@ -93,15 +93,20 @@ Detect manipulative dark patterns on web pages and let the user hand a subscript
 No payment or real subscription is required. The demo target is served by the app itself.
 ```
 
-## Screenshot shot list (1280×800)
+## Screenshots (1280×800)
 
-1. Demo account page with two in-page badges and the TrapKiller pill visible.
-2. Popup connected, showing the current page, "Add this page", and the account list.
-3. Side panel with a completed inspection: findings list and stage progress.
-4. Side panel at the approval step, with Approve / Reject visible.
-5. Connections page showing a pairing code and saved accounts.
+Ready to upload from `docs/store/screenshots/`, in this order:
 
-Store rules allow up to 5 screenshots. At least one is required.
+| # | File | What it shows |
+|---|------|---------------|
+| 1 | `01-in-page-detection.png` | The demo account page with two in-page badges, the TrapKiller pill, and "2 traps" counted. |
+| 2 | `02-popup-connected.png` | The popup after pairing: current page, linked account, and the tracked subscription. |
+| 3 | `03-approval-gate.png` | The side panel at the approval step, with the exact action and Approve / Reject controls. |
+| 4 | `04-connections.png` | Connections in the web app: a one-time pairing code and a saved subscription account. |
+
+Store rules allow up to 5 screenshots. At least one is required. Re-capture the raw
+screenshots if the UI changes; the two composites were rendered at 1280×800 with
+Playwright from the real popup and side-panel pages.
 
 ## Pre-submission checklist
 
