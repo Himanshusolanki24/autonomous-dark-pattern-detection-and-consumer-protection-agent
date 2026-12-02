@@ -101,6 +101,7 @@ export const PATTERN_TYPE_MAP: Record<string, PatternType> = {
 export interface StartAgentInput {
   goal: string;
   targetUrl: string;
+  subscriptionId?: string;
   idempotencyKey?: string;
 }
 
@@ -109,7 +110,7 @@ export async function startAgentRun(
 ): Promise<{ sessionId: string }> {
   const res = await api.post<{ sessionId: string; taskId: string; status: string }>(
     "/api/agent/start",
-    { goal: input.goal, targetUrl: input.targetUrl },
+    { goal: input.goal, targetUrl: input.targetUrl, subscriptionId: input.subscriptionId },
     input.idempotencyKey ? { "Idempotency-Key": input.idempotencyKey } : undefined
   );
   return res;

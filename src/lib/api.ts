@@ -20,7 +20,16 @@ export class ApiError extends Error {
   }
 }
 
+/** Double-submit CSRF token for cookie-authenticated writes. */
+function csrfToken(): string | null {
+  if (typeof document === "undefined") return null;
+  const match = /(?:^|;\s*)tk_csrf=([^;]+)/.exec(document.cookie);
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const method = (init?.method ?? "GET").toUpperCase();
+  const csrf = method === "GET" || method === "HEAD" ? null : csrfToken();
   let res: Response;
   try {
     res = await fetch(`${BACKEND_URL}${path}`, {
@@ -28,6 +37,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       credentials: "include",
       headers: {
         "Content-Type": "application/json",
+        ...(csrf ? { "X-CSRF-Token": csrf } : {}),
         ...(init?.headers ?? {}),
       },
       cache: "no-store",
@@ -77,6 +87,7 @@ export const api = {
     request<T>(path, { method: "POST", body: body ? JSON.stringify(body) : undefined, headers }),
   patch: <T>(path: string, body: unknown) =>
     request<T>(path, { method: "PATCH", body: JSON.stringify(body) }),
+  delete: <T>(path: string) => request<T>(path, { method: "DELETE" }),
 };
 
 export function isUnauthed(err: unknown): boolean {

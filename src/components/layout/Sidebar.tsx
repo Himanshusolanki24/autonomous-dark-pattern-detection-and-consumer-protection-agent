@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Play, Search, Shield } from "lucide-react";
 import { NAV_SECTIONS } from "@/lib/navigation";
 import { useAgentStore } from "@/stores/agent-store";
 import { cn } from "@/lib/utils";
+import { fetchMe, type AuthUser } from "@/lib/services/authService";
 
 const STATUS = {
   idle: {
@@ -45,6 +47,13 @@ export function Sidebar({ onSearch }: { onSearch: () => void }) {
   const pathname = usePathname();
   const status = useAgentStore((s) => s.status);
   const s = STATUS[status] ?? STATUS.idle;
+  const [me, setMe] = useState<AuthUser | null>(null);
+
+  useEffect(() => {
+    fetchMe()
+      .then((res) => setMe(res.user))
+      .catch(() => setMe(null));
+  }, []);
 
   return (
     <aside
@@ -143,10 +152,10 @@ export function Sidebar({ onSearch }: { onSearch: () => void }) {
             Watch a demo
           </Link>
           <Link
-            href="/settings"
+            href="/connections"
             className="inline-flex items-center gap-0.5 font-mono text-[9.5px] uppercase tracking-wider text-zinc-500 hover:text-foreground"
           >
-            demo@trapkiller.dev
+            {me?.email ?? "Account"}
             <ArrowUpRight className="h-2.5 w-2.5" aria-hidden="true" />
           </Link>
         </div>

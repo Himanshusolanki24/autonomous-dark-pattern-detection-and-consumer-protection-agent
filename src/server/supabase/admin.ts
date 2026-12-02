@@ -13,9 +13,14 @@ let adminClient: DbClient | null = null;
 
 export function createAdminClient(): DbClient {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-  if (url && key) {
+  if (url) {
+    const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!key) {
+      throw new Error(
+        "SUPABASE_SERVICE_ROLE_KEY is required when NEXT_PUBLIC_SUPABASE_URL is set. The API uses the service role and enforces ownership itself."
+      );
+    }
     if (!adminClient) {
       adminClient = createSupabaseClient<Database>(url, key, {
         auth: { persistSession: false, autoRefreshToken: false },

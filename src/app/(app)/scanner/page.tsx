@@ -444,16 +444,31 @@ function Scanner() {
                         <div className="relative">
                           <p className="font-display text-[16px] font-semibold">Want out of this subscription?</p>
                           <p className="mt-1 text-[12.5px] leading-relaxed text-white/65">
-                            The agent walks the cancel flow, skips the retention offers, and stops for your OK before the final click.
+                            Cancelling is an explicit choice. The agent walks the cancel flow, skips the retention offers, and stops for your OK before the final click. Inspecting only reads the page.
                           </p>
                           <Button
-                            onClick={() => router.push(`/agent?url=${encodeURIComponent(result.url)}`)}
+                            onClick={() =>
+                              router.push(
+                                `/agent?goal=cancel_subscription&url=${encodeURIComponent(result.url)}`
+                              )
+                            }
                             className="mt-4 w-full"
                             variant="marker"
                           >
                             <Bot className="h-4 w-4" aria-hidden="true" />
-                            Hand it to the agent
+                            Cancel with the agent
                           </Button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              router.push(
+                                `/agent?goal=detect_dark_patterns&url=${encodeURIComponent(result.url)}`
+                              )
+                            }
+                            className="mt-2 w-full rounded-lg px-3 py-2 text-[12.5px] font-medium text-white/70 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none"
+                          >
+                            Just inspect it — no clicks
+                          </button>
                         </div>
                       </div>
                     </>

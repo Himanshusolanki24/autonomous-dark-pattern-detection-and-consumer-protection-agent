@@ -11,12 +11,12 @@ import { getSessionOwned, listSessionDetections } from "@/server/db/queries";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export const GET = api(async (_req, ctx) => {
-  const user = await requireUser();
+export const GET = api(async (req, ctx) => {
+  const user = await requireUser(req);
   const { id } = await ctx.params;
   const supabase = await createClient();
 
-  const session = await getSessionOwned(supabase, id);
+  const session = await getSessionOwned(supabase, id, user.id);
   const detections = await listSessionDetections(supabase, id);
 
   return jsonOk({

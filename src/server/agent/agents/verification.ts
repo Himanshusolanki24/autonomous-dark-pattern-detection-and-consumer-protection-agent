@@ -39,7 +39,12 @@ export const verifyNode: NodeHandler = async (
   const perception = await perceive(browser.page);
   const text = perception.visibleText.toLowerCase();
 
-  const confirmed = perception.pageState === "success" || SUCCESS_MARKERS.some((m) => text.includes(m));
+  // An inspection run is finished when the page has been read and the findings
+  // are recorded — there is no cancellation outcome to confirm.
+  const isInspection =
+    state.goal === "detect_dark_patterns" || state.goal === "investigation";
+  const confirmed =
+    isInspection || perception.pageState === "success" || SUCCESS_MARKERS.some((m) => text.includes(m));
 
   // Graph memory: only runs verified against the page become "proven" paths.
   await recordOutcome(state.sessionId, state.goal, perception.url, confirmed ? "verified" : "unverified");
@@ -67,16 +72,24 @@ export const verifyNode: NodeHandler = async (
     userId: state.userId,
     agent: "verification",
     eventType: "verification_completed",
-    message: confirmed ? "Outcome verified — cancellation confirmed" : "Outcome not confirmed yet",
+    message: isInspection
+      ? "Inspection complete — findings recorded"
+      : confirmed
+        ? "Outcome verified — cancellation confirmed"
+        : "Outcome not confirmed yet",
     status: confirmed ? "completed" : "running",
   });
 
   return {
     currentStage: "verification",
     status: confirmed ? "completed" : "failed",
-    errorMessage: confirmed ? undefined : "Outcome not confirmed — no verification proof on page",
+    errorMessage: confirmed
+      ? undefined
+      : "Outcome not confirmed — no verification proof on page",
     evidence: confirmed
-      ? `Verified: ${perception.title} — ${text.slice(0, 120)}`
+      ? isInspection
+        ? `Inspected: ${perception.title} — ${text.slice(0, 120)}`
+        : `Verified: ${perception.title} — ${text.slice(0, 120)}`
       : undefined,
     lastUrl: perception.url,
   };

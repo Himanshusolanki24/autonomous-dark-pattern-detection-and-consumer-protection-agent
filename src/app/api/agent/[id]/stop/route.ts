@@ -13,8 +13,8 @@ import { ConflictError } from "@/server/security/errors";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export const POST = api(async (_req, ctx) => {
-  const user = await requireUser();
+export const POST = api(async (req, ctx) => {
+  const user = await requireUser(req);
   const { id } = await ctx.params;
 
   const supabase = await createClient();
@@ -45,6 +45,28 @@ export const POST = api(async (_req, ctx) => {
       message: "Session stopped by user",
       status: "cancelled",
     });
+
+  // A stopped run is not a completed cancellation: release the subscription
+  // account and close its task so the UI does not show it as "cancelling".
+  const { data: task } = await admin
+    .from("cancellation_tasks")
+    .select("id, subscription_id")
+    .eq("agent_session_id", id)
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (task) {
+    await admin
+      .from("cancellation_tasks")
+      .update({ status: "cancelled", completed_at: new Date().toISOString() })
+      .eq("id", task.id);
+    if (task.subscription_id) {
+      await admin
+        .from("subscriptions")
+        .update({ status: "active", last_checked_at: new Date().toISOString() })
+        .eq("id", task.subscription_id)
+        .eq("user_id", user.id);
+    }
+  }
 
   await browserManager.killSession(id);
 

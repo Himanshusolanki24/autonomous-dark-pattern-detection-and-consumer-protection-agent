@@ -17,11 +17,12 @@ export interface ActivityQuery {
   date?: string;
 }
 
-export async function getSessionOwned(db: DbClient, sessionId: string) {
+export async function getSessionOwned(db: DbClient, sessionId: string, userId: string) {
   const { data, error } = await db
     .from("agent_sessions")
     .select("*")
     .eq("id", sessionId)
+    .eq("user_id", userId)
     .maybeSingle();
   if (error || !data) throw new NotFoundError("Session not found");
   return data;

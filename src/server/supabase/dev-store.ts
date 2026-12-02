@@ -10,12 +10,27 @@ import { randomUUID } from "node:crypto";
 import { run } from "@/server/graph/neo4j";
 
 type Row = Record<string, unknown>;
-type Filter = { op: "eq" | "in" | "lt" | "gte"; col: string; value: unknown };
+type Filter = { op: "eq" | "in" | "lt" | "gte" | "is"; col: string; value: unknown };
 
 export const DEV_USER_ID = "dev_user_001";
 export const DEV_USER_EMAIL = "demo@trapkiller.dev";
 
 const tables = new Map<string, Row[]>();
+
+/**
+ * Columns that are unique in Postgres. The in-memory store has no schema, so
+ * inserts check these explicitly and return the same 23505 code Postgres uses.
+ */
+const UNIQUE_COLUMNS: Record<string, string[]> = {
+  app_users: ["email"],
+  extension_pairings: ["code_hash"],
+  idempotency_keys: ["key"],
+};
+
+/** Composite unique constraints from the migrations, mirrored in memory. */
+const UNIQUE_COMPOSITES: Record<string, string[][]> = {
+  subscriptions: [["user_id", "domain"]],
+};
 
 function rows(table: string): Row[] {
   if (!tables.has(table)) tables.set(table, []);
@@ -60,6 +75,7 @@ async function saveShared(table: string, changed: Row[]): Promise<boolean> {
 class Builder {
   private insertValue: Row | Row[] | null = null;
   private updateValue: Row | null = null;
+  private deleteMode = false;
   private filters: Filter[] = [];
   private orders: { col: string; asc: boolean }[] = [];
   private limitN: number | null = null;
@@ -85,6 +101,11 @@ class Builder {
     return this;
   }
 
+  delete() {
+    this.deleteMode = true;
+    return this;
+  }
+
   eq(col: string, value: unknown) {
     this.filters.push({ op: "eq", col, value });
     return this;
@@ -102,6 +123,11 @@ class Builder {
 
   gte(col: string, value: unknown) {
     this.filters.push({ op: "gte", col, value });
+    return this;
+  }
+
+  is(col: string, value: unknown) {
+    this.filters.push({ op: "is", col, value });
     return this;
   }
 
@@ -134,6 +160,7 @@ class Builder {
       if (f.op === "in" && !(f.value as unknown[]).includes(v)) return false;
       if (f.op === "lt" && !((v as number | string) < (f.value as number | string))) return false;
       if (f.op === "gte" && !((v as number | string) >= (f.value as number | string))) return false;
+      if (f.op === "is" && v !== f.value) return false;
     }
     return true;
   }
@@ -157,6 +184,7 @@ class Builder {
     if (this.insertValue) {
       const items = Array.isArray(this.insertValue) ? this.insertValue : [this.insertValue];
       // Check unique constraint violations (e.g. idempotency_keys.key or id)
+      const uniqueCols = UNIQUE_COLUMNS[this.table] ?? [];
       for (const item of items) {
         if (item.key && all.some((x) => x.key === item.key)) {
           return { data: null, error: { code: "23505", message: "duplicate key value violates unique constraint" } };
@@ -164,12 +192,34 @@ class Builder {
         if (item.id && all.some((x) => x.id === item.id)) {
           return { data: null, error: { code: "23505", message: "duplicate key value violates unique constraint" } };
         }
+        for (const col of uniqueCols) {
+          const value = item[col];
+          if (value !== undefined && all.some((x) => x[col] === value)) {
+            return {
+              data: null,
+              error: { code: "23505", message: `duplicate key value violates unique constraint (${col})` },
+            };
+          }
+        }
+        for (const cols of UNIQUE_COMPOSITES[this.table] ?? []) {
+          const duplicate = all.some((x) => cols.every((col) => x[col] === item[col]));
+          if (duplicate) {
+            return {
+              data: null,
+              error: {
+                code: "23505",
+                message: `duplicate key value violates unique constraint (${cols.join(", ")})`,
+              },
+            };
+          }
+        }
       }
 
       const inserted = items.map((r) => {
         const row = { ...r };
         if (!row.id) row.id = `${this.table}_${randomUUID().slice(0, 18)}`;
         if (!row.created_at) row.created_at = new Date().toISOString();
+        if (row.updated_at === undefined) row.updated_at = row.created_at;
         rows(this.table).push(row);
         return row;
       });
@@ -186,11 +236,28 @@ class Builder {
           if (!next.updated_at) next.updated_at = new Date().toISOString();
           return next;
         });
-      for (const r of updated) Object.assign(all.find((x) => x.id === r.id)!, r);
+      const local = rows(this.table);
+      for (const r of updated) {
+        const target = local.find((x) => x.id === r.id);
+        if (target) Object.assign(target, r);
+        else local.push(r);
+        const mirrored = all.find((x) => x.id === r.id);
+        if (mirrored && mirrored !== target) Object.assign(mirrored, r);
+      }
       if (remote && updated.length && !(await saveShared(this.table, updated))) {
         error = new Error("store write failed");
       }
       return applyMode(this.project(updated), mode, error);
+    }
+
+    if (this.deleteMode) {
+      const removed = all.filter((r) => this.matches(r));
+      const local = rows(this.table);
+      for (const r of removed) {
+        const idx = local.findIndex((x) => x.id === r.id);
+        if (idx >= 0) local.splice(idx, 1);
+      }
+      return applyMode(this.project(removed), mode, error);
     }
 
     let out = all.filter((r) => this.matches(r));

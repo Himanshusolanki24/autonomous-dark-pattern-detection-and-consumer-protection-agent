@@ -25,7 +25,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export const POST = api(async (req: Request) => {
-  const user = await requireUser();
+  const user = await requireUser(req);
   checkRateLimit(user.id, "scanner");
 
   const body = parseOrThrow(scannerSchema, await req.json());

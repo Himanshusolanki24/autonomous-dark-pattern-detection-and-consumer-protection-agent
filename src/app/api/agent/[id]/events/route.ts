@@ -6,15 +6,19 @@
 import { createClient } from "@/server/supabase/server";
 import { api, jsonOk } from "@/server/api/handler";
 import { requireUser } from "@/server/auth/guards";
-import { listSessionEvents } from "@/server/db/queries";
+import { listSessionEvents, getSessionOwned } from "@/server/db/queries";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export const GET = api(async (_req, ctx) => {
-  await requireUser();
+export const GET = api(async (req: Request, ctx) => {
+  const user = await requireUser(req);
   const { id } = await ctx.params;
-  const events = await listSessionEvents(await createClient(), id);
+  const supabase = await createClient();
+
+  // Ownership check — throws if the session isn't the caller's.
+  await getSessionOwned(supabase, id, user.id);
+  const events = await listSessionEvents(supabase, id);
 
   return jsonOk({
     events: events.map((e) => ({

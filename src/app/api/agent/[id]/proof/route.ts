@@ -19,11 +19,11 @@ export const dynamic = "force-dynamic";
 
 const PROOFS_DIR = process.env.PROOFS_DIR ?? `${process.cwd()}/.proofs`;
 
-export const GET = api(async (_req, ctx) => {
-  await requireUser();
+export const GET = api(async (req: Request, ctx) => {
+  const user = await requireUser(req);
   const { id } = await ctx.params;
   // Ownership check — throws if the session isn't the caller's.
-  await getSessionOwned(await createClient(), id);
+  await getSessionOwned(await createClient(), id, user.id);
 
   const prefix = `proof_${id}_`;
   let latest: string | null = null;

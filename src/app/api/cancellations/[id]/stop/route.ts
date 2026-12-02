@@ -13,14 +13,14 @@ import { ConflictError, NotFoundError } from "@/server/security/errors";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export const POST = api(async (_req, ctx) => {
-  const user = await requireUser();
+export const POST = api(async (req, ctx) => {
+  const user = await requireUser(req);
   const { id } = await ctx.params;
   const supabase = await createClient();
 
   const { data: task, error } = await supabase
     .from("cancellation_tasks")
-    .select("id, status, agent_session_id")
+    .select("id, status, agent_session_id, subscription_id")
     .eq("id", id)
     .eq("user_id", user.id)
     .maybeSingle();
@@ -34,6 +34,14 @@ export const POST = api(async (_req, ctx) => {
     .from("cancellation_tasks")
     .update({ status: "cancelled", completed_at: new Date().toISOString() })
     .eq("id", id);
+
+  if (task.subscription_id) {
+    await admin
+      .from("subscriptions")
+      .update({ status: "active", last_checked_at: new Date().toISOString() })
+      .eq("id", task.subscription_id)
+      .eq("user_id", user.id);
+  }
 
   if (task.agent_session_id) {
     await admin

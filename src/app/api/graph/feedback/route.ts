@@ -25,7 +25,7 @@ const feedbackSchema = z
   .strict();
 
 export const POST = api(async (req: Request) => {
-  const user = await requireUser();
+  const user = await requireUser(req);
   checkRateLimit(user.id, "feedback");
   const body = parseOrThrow(feedbackSchema, await req.json());
   const value = await rewardFinding(body.patternType, body.evidence, body.correct ? 1 : -1);

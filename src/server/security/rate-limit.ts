@@ -19,6 +19,12 @@ export const DEFAULT_RATE_LIMITS: Record<string, RateLimitConfig> = {
   approval: { limit: 20, windowMs: 60 * 60 * 1000 }, // 20/hour
   tinyfishSearch: { limit: 60, windowMs: 60 * 60 * 1000 }, // 60/hour
   tinyfishAgent: { limit: 10, windowMs: 60 * 60 * 1000 }, // 10/hour: each run costs TinyFish credits
+  authLogin: { limit: 10, windowMs: 15 * 60 * 1000 }, // 10 attempts / 15 min
+  authRegister: { limit: 5, windowMs: 60 * 60 * 1000 }, // 5 sign-ups / hour per IP
+  authPairing: { limit: 12, windowMs: 60 * 60 * 1000 }, // generate connection codes
+  authPair: { limit: 10, windowMs: 15 * 60 * 1000 }, // redeem a connection code
+  subscriptions: { limit: 120, windowMs: 60 * 60 * 1000 }, // account list/create
+  pairingStatus: { limit: 60, windowMs: 60 * 60 * 1000 },
 };
 
 interface Bucket {

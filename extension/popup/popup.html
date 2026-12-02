@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TrapKiller</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l7 3v5c0 4.4-3 8.1-7 10-4-1.9-7-5.6-7-10V6l7-3z" />
+            <path d="M9.2 12.2l1.9 1.9 3.8-4" />
+          </svg>
+        </span>
+        <div>
+          <p class="name">TrapKiller</p>
+          <p class="tag">Dark pattern guard</p>
+        </div>
+      </div>
+      <span id="status-pill" class="status-pill">Checking…</span>
+    </header>
+
+    <main>
+      <!-- Disconnected -->
+      <section id="disconnected" class="view" hidden>
+        <div class="intro">
+          <h1>Connect your account</h1>
+          <p>Generate a one-time code in the web app, then paste it here. Your password is never stored in the extension.</p>
+        </div>
+
+        <form id="code-form" class="stack">
+          <label for="code">Connection code</label>
+          <input id="code" name="code" inputmode="text" autocomplete="one-time-code" maxlength="9" placeholder="ABCD-EFGH" spellcheck="false" />
+          <button type="submit" class="primary" id="connect-btn">Connect</button>
+          <p id="code-error" class="error" role="alert" hidden></p>
+        </form>
+
+        <p class="hint">
+          Need a code? Open
+          <a href="#" id="open-connections">Connections</a>
+          in the TrapKiller web app.
+        </p>
+
+        <details class="advanced">
+          <summary>Sign in with email instead</summary>
+          <form id="password-form" class="stack">
+            <label for="email">Email</label>
+            <input id="email" type="email" autocomplete="email" placeholder="you@example.com" />
+            <label for="password">Password</label>
+            <input id="password" type="password" autocomplete="current-password" placeholder="Your password" />
+            <button type="submit" class="secondary" id="password-btn">Sign in</button>
+            <p id="password-error" class="error" role="alert" hidden></p>
+          </form>
+        </details>
+
+        <details class="advanced">
+          <summary>App address</summary>
+          <form id="url-form" class="stack">
+            <label for="app-url">TrapKiller URL</label>
+            <input id="app-url" type="url" placeholder="http://localhost:3000" spellcheck="false" />
+            <button type="submit" class="secondary">Save address</button>
+          </form>
+        </details>
+      </section>
+
+      <!-- Connected -->
+      <section id="connected" class="view" hidden>
+        <div class="account">
+          <div class="avatar" id="avatar">T</div>
+          <div class="account-copy">
+            <p id="user-name" class="user-name">Signed in</p>
+            <p id="user-email" class="user-email"></p>
+          </div>
+          <button id="disconnect" class="link danger" type="button">Disconnect</button>
+        </div>
+
+        <div class="tab-card">
+          <p class="eyebrow">Current page</p>
+          <p id="tab-title" class="tab-title">No page</p>
+          <p id="tab-host" class="tab-host"></p>
+          <p id="tab-findings" class="tab-findings"></p>
+        </div>
+
+        <div class="actions">
+          <button id="open-panel" class="primary" type="button">Open side panel</button>
+          <button id="add-page" class="secondary" type="button">Add this page</button>
+        </div>
+
+        <div class="section-head">
+          <p class="eyebrow">Subscription accounts</p>
+          <a href="#" id="manage-accounts">Manage</a>
+        </div>
+        <ul id="subs" class="subs"></ul>
+
+        <div class="footer">
+          <a href="#" id="open-app">Open TrapKiller</a>
+          <span id="expiry"></span>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" hidden></div>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

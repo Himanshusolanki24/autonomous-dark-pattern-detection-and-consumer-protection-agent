@@ -11,6 +11,8 @@ export interface BackendTask {
   serviceName: string;
   targetUrl: string;
   status: string;
+  source?: string;
+  subscriptionId?: string | null;
   requestedAt: string;
   startedAt: string | null;
   approvedAt: string | null;
@@ -91,14 +93,15 @@ export async function fetchActivity(): Promise<ActivityRecord[]> {
 export interface StartCancellationInput {
   goal: string;
   targetUrl: string;
+  subscriptionId?: string;
 }
 
 export async function startCancellation(
   input: StartCancellationInput
-): Promise<{ sessionId: string; taskId: string }> {
-  return api.post<{ sessionId: string; taskId: string; status: string }>(
+): Promise<{ sessionId: string; taskId: string | null }> {
+  return api.post<{ sessionId: string; taskId: string | null; status: string }>(
     "/api/cancellations",
-    { goal: input.goal, targetUrl: input.targetUrl }
+    { goal: input.goal, targetUrl: input.targetUrl, subscriptionId: input.subscriptionId }
   );
 }
 

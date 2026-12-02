@@ -80,6 +80,10 @@ export type ApprovalStatus = "pending" | "approved" | "rejected" | "expired";
 
 export type ActionType = "final_cancellation";
 
+export type SubscriptionStatus = "active" | "cancelling" | "cancelled" | "paused";
+
+export type SubscriptionSource = "extension" | "manual" | "agent";
+
 export interface Database {
   public: {
     Tables: {
@@ -105,6 +109,126 @@ export interface Database {
           full_name?: string | null;
           avatar_url?: string | null;
           email?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      app_users: {
+        Row: {
+          id: string;
+          email: string;
+          name: string | null;
+          avatar_url: string | null;
+          password_hash: string;
+          password_salt: string;
+          password_params: string;
+          token_version: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id: string;
+          email: string;
+          name?: string | null;
+          avatar_url?: string | null;
+          password_hash: string;
+          password_salt: string;
+          password_params: string;
+          token_version?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          email?: string;
+          name?: string | null;
+          avatar_url?: string | null;
+          password_hash?: string;
+          password_salt?: string;
+          password_params?: string;
+          token_version?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      extension_pairings: {
+        Row: {
+          id: string;
+          user_id: string;
+          code_hash: string;
+          expires_at: string;
+          used_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          code_hash: string;
+          expires_at: string;
+          used_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          code_hash?: string;
+          expires_at?: string;
+          used_at?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      subscriptions: {
+        Row: {
+          id: string;
+          user_id: string;
+          service_name: string;
+          domain: string;
+          account_url: string;
+          account_email: string | null;
+          plan_name: string | null;
+          price: string | null;
+          currency: string;
+          status: SubscriptionStatus;
+          source: SubscriptionSource;
+          notes: string | null;
+          last_checked_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          service_name: string;
+          domain: string;
+          account_url: string;
+          account_email?: string | null;
+          plan_name?: string | null;
+          price?: string | null;
+          currency?: string;
+          status?: SubscriptionStatus;
+          source?: SubscriptionSource;
+          notes?: string | null;
+          last_checked_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          service_name?: string;
+          domain?: string;
+          account_url?: string;
+          account_email?: string | null;
+          plan_name?: string | null;
+          price?: string | null;
+          currency?: string;
+          status?: SubscriptionStatus;
+          source?: SubscriptionSource;
+          notes?: string | null;
+          last_checked_at?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -244,8 +368,10 @@ export interface Database {
           id: string;
           user_id: string;
           agent_session_id: string | null;
+          subscription_id: string | null;
           service_name: string;
           target_url: string;
+          source: SubscriptionSource;
           status: TaskStatus;
           requested_at: string;
           started_at: string | null;
@@ -261,8 +387,10 @@ export interface Database {
           id?: string;
           user_id: string;
           agent_session_id?: string | null;
+          subscription_id?: string | null;
           service_name: string;
           target_url: string;
+          source?: SubscriptionSource;
           status?: TaskStatus;
           requested_at?: string;
           started_at?: string | null;
@@ -278,8 +406,10 @@ export interface Database {
           id?: string;
           user_id?: string;
           agent_session_id?: string | null;
+          subscription_id?: string | null;
           service_name?: string;
           target_url?: string;
+          source?: SubscriptionSource;
           status?: TaskStatus;
           requested_at?: string;
           started_at?: string | null;

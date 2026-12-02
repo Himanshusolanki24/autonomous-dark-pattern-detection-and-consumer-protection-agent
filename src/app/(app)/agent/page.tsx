@@ -4,7 +4,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Globe, Loader2, Play, RotateCcw, Square } from "lucide-react";
+import { Check, Globe, Loader2, Play, RotateCcw, ScanSearch, ShieldCheck, Square } from "lucide-react";
 import { useAgentStore } from "@/stores/agent-store";
 import { fetchSession, startPolling, stopSession } from "@/lib/services/agentService";
 import { startCancellation } from "@/lib/services/taskService";
@@ -113,6 +113,12 @@ function ProofShot({ sessionId }: { sessionId: string }) {
   );
 }
 
+type RunGoal = "cancel_subscription" | "detect_dark_patterns";
+
+function goalFromParam(raw: string | null): RunGoal | null {
+  return raw === "cancel_subscription" || raw === "detect_dark_patterns" ? raw : null;
+}
+
 function AgentConsole() {
   const store = useAgentStore();
   const router = useRouter();
@@ -123,6 +129,12 @@ function AgentConsole() {
   );
   const [error, setError] = useState<string | null>(null);
   const [urlInput, setUrlInput] = useState(() => params.get("url") || params.get("targetUrl") || demoTargetUrl());
+  // A deep link with a URL but no goal is an investigation, never a cancellation.
+  const [goal, setGoal] = useState<RunGoal>(
+    () =>
+      goalFromParam(params.get("goal")) ??
+      (params.get("url") || params.get("targetUrl") ? "detect_dark_patterns" : "cancel_subscription")
+  );
   const pollRef = useRef<{ cancel: () => void } | null>(null);
 
   const isIdle = store.status === "idle";
@@ -142,16 +154,14 @@ function AgentConsole() {
 
   /** Starts a run. Only touches React state after the network call, so it is safe to call from an effect. */
   const launch = useCallback(
-    async (url: string) => {
-      // Cancellation flows get the full agent; anything else is a look-only investigation.
-      const goal = url.includes("demo-target") || url.includes("cancel") ? "cancel_subscription" : "detect_dark_patterns";
+    async (url: string, runGoal: RunGoal) => {
       try {
-        const res = await startCancellation({ goal, targetUrl: url });
+        const res = await startCancellation({ goal: runGoal, targetUrl: url });
         const domain = hostnameOf(url);
         const task: CancellationTask = {
           id: res.sessionId,
           service: serviceName(domain),
-          plan: goal === "cancel_subscription" ? "Cancellation" : "Investigation",
+          plan: runGoal === "cancel_subscription" ? "Cancellation" : "Investigation",
           price: "—",
           domain,
           status: "running",
@@ -179,7 +189,7 @@ function AgentConsole() {
   const startAgent = (customUrl?: string) => {
     setError(null);
     setStarting(true);
-    void launch((customUrl ?? urlInput).trim() || demoTargetUrl());
+    void launch((customUrl ?? urlInput).trim() || demoTargetUrl(), goal);
   };
 
   // Resume a session from ?session=…, or auto-start from ?url=… (scanner hand-off).
@@ -193,7 +203,7 @@ function AgentConsole() {
           store.startSession({
             id: sessionId,
             service: serviceName(domain),
-            plan: session.goal ?? "Investigation",
+            plan: session.goal === "cancel_subscription" ? "Cancellation" : "Investigation",
             price: "—",
             domain,
             status: "running",
@@ -206,9 +216,10 @@ function AgentConsole() {
         .catch(() => setError("That case couldn’t be loaded. It may have expired; start a new one."))
         .finally(() => setStarting(false));
     } else if (passedUrl && isIdle) {
+      // A URL-only hand-off is look-only; cancellation must be requested explicitly.
       // launch() only sets state after awaiting the API call; the rule can't see past the await.
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      void launch(passedUrl);
+      void launch(passedUrl, goalFromParam(params.get("goal")) ?? "detect_dark_patterns");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -248,7 +259,53 @@ function AgentConsole() {
           className="panel relative max-w-2xl overflow-hidden p-6"
         >
           <span aria-hidden="true" className="absolute -right-16 -top-16 h-40 w-40 rounded-full bg-brand/10 blur-3xl" />
-          <label htmlFor="agent-url" className="relative flex items-center gap-2 text-[13px] font-semibold">
+          <fieldset className="relative">
+            <legend className="text-[13px] font-semibold">What should it do?</legend>
+            <div className="mt-2.5 grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Agent goal">
+              <button
+                type="button"
+                role="radio"
+                aria-checked={goal === "cancel_subscription"}
+                onClick={() => setGoal("cancel_subscription")}
+                className={cn(
+                  "rounded-xl border p-3 text-left transition-colors focus-visible:outline-none",
+                  goal === "cancel_subscription"
+                    ? "border-brand bg-brand-soft/70 ring-2 ring-brand/15"
+                    : "border-border bg-surface hover:border-border-strong"
+                )}
+              >
+                <span className="flex items-center gap-1.5 text-[13px] font-semibold">
+                  <ShieldCheck className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
+                  Cancel a subscription
+                </span>
+                <span className="mt-1 block text-[11.5px] leading-4 text-zinc-500">
+                  Walks the cancellation flow and stops for your approval before the final click.
+                </span>
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={goal === "detect_dark_patterns"}
+                onClick={() => setGoal("detect_dark_patterns")}
+                className={cn(
+                  "rounded-xl border p-3 text-left transition-colors focus-visible:outline-none",
+                  goal === "detect_dark_patterns"
+                    ? "border-brand bg-brand-soft/70 ring-2 ring-brand/15"
+                    : "border-border bg-surface hover:border-border-strong"
+                )}
+              >
+                <span className="flex items-center gap-1.5 text-[13px] font-semibold">
+                  <ScanSearch className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
+                  Inspect the page
+                </span>
+                <span className="mt-1 block text-[11.5px] leading-4 text-zinc-500">
+                  Look-only investigation: reads the page, reports dark patterns, clicks nothing.
+                </span>
+              </button>
+            </div>
+          </fieldset>
+
+          <label htmlFor="agent-url" className="relative mt-4 flex items-center gap-2 text-[13px] font-semibold">
             <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-brand-soft text-brand">
               <Globe className="h-3.5 w-3.5" aria-hidden="true" />
             </span>

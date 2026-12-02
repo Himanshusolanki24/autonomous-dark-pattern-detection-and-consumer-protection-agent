@@ -98,6 +98,35 @@ async function persistTaskOutcome(state: AgentState): Promise<void> {
       // "running" — nothing to change.
       break;
   }
+
+  await syncSubscriptionOutcome(state);
+}
+
+/**
+ * Keep the subscription account in step with its cancellation run: completed →
+ * cancelled, failed/stopped → active again (the user still has the account).
+ */
+async function syncSubscriptionOutcome(state: AgentState): Promise<void> {
+  if (state.status === "running" || state.status === "approval_required") return;
+
+  const admin = createAdminClient();
+  const { data: task } = await admin
+    .from("cancellation_tasks")
+    .select("subscription_id")
+    .eq("id", state.taskId!)
+    .maybeSingle();
+  const subscriptionId = task?.subscription_id;
+  if (!subscriptionId) return;
+
+  const userDeclined = state.status === "failed" && state.resumeApproval === "rejected";
+  const nextStatus =
+    state.status === "completed" && !userDeclined ? "cancelled" : "active";
+
+  await admin
+    .from("subscriptions")
+    .update({ status: nextStatus, last_checked_at: new Date().toISOString() })
+    .eq("id", subscriptionId)
+    .eq("user_id", state.userId);
 }
 
 async function persistFinalState(sessionId: string, state: AgentState): Promise<void> {

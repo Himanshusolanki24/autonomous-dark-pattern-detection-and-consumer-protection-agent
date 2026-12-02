@@ -7,7 +7,7 @@ import type { PatternType, Severity } from "./database";
 
 export type AgentId = "perception" | "detection" | "planning" | "action" | "verification";
 
-export type AgentGoal = "cancel_subscription";
+export type AgentGoal = "cancel_subscription" | "detect_dark_patterns";
 
 /** A single interactive element extracted from the live page. */
 export interface InteractiveElement {

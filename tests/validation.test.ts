@@ -21,7 +21,8 @@ describe("startAgentSchema", () => {
       parseOrThrow(startAgentSchema, { goal: "detect_dark_patterns", targetUrl }).targetUrl;
     expect(parse("audible.com/plans")).toBe("https://audible.com/plans");
     expect(parse("http://localhost:3000/x")).toBe("http://localhost:3000/x");
-    expect(parse("file:///etc/passwd")).toBe("file:///etc/passwd"); // left for the SSRF check to reject
+    // Non-web schemes are rejected before the SSRF check even runs.
+    expect(() => parse("file:///etc/passwd")).toThrow(/Invalid request/);
   });
 
   it("rejects an unsupported goal", () => {

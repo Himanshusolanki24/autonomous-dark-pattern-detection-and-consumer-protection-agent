@@ -11,6 +11,7 @@ import {
   GraduationCap,
   Gauge,
   CreditCard,
+  Plug,
 } from "lucide-react";
 
 export interface NavItem {
@@ -28,6 +29,7 @@ export const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
       { href: "/agent", label: "Agent", icon: Bot, description: "Live agent panel" },
       { href: "/scanner", label: "Scan a page", icon: ScanSearch, description: "Analyze a webpage" },
       { href: "/tasks", label: "Cancellations", icon: ListChecks, description: "Manage cancellations" },
+      { href: "/connections", label: "Connections", icon: Plug, description: "Extension & subscription accounts" },
       { href: "/activity", label: "Activity", icon: History, description: "Audit log" },
       { href: "/graph", label: "Knowledge graph", icon: Network, description: "What the agents remember" },
       { href: "/learning", label: "Learning", icon: GraduationCap, description: "Teach the agent and see what it learned" },

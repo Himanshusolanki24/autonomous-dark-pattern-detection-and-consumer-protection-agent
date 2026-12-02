@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TrapKiller</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l7 3v5c0 4.4-3 8.1-7 10-4-1.9-7-5.6-7-10V6l7-3z" />
+            <path d="M9.2 12.2l1.9 1.9 3.8-4" />
+          </svg>
+        </span>
+        <div>
+          <p class="name">TrapKiller</p>
+          <p class="tag" id="page-host">Side panel</p>
+        </div>
+      </div>
+      <button id="refresh" class="icon-btn" type="button" title="Refresh" aria-label="Refresh">⟳</button>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="run" aria-selected="true">Agent</button>
+      <button role="tab" data-tab="accounts" aria-selected="false">Accounts</button>
+      <button role="tab" data-tab="settings" aria-selected="false">Settings</button>
+    </nav>
+
+    <div id="banner" class="banner" hidden></div>
+
+    <!-- ── Agent run ─────────────────────────────────────────────── -->
+    <section id="tab-run" class="tab-panel" role="tabpanel">
+      <div id="no-run" class="empty">
+        <p class="empty-title">No active run</p>
+        <p class="empty-copy">
+          Open an account or billing page, then start a cancellation. The agent stops for your approval before the final
+          click.
+        </p>
+        <button id="start-here" class="primary" type="button">Cancel on this page</button>
+        <button id="inspect-here" class="secondary" type="button">Inspect this page only</button>
+      </div>
+
+      <div id="run" hidden>
+        <div class="run-head">
+          <div>
+            <p class="eyebrow" id="run-goal">Cancellation</p>
+            <p class="run-service" id="run-service">—</p>
+            <p class="run-url" id="run-url"></p>
+          </div>
+          <span class="status" id="run-status">running</span>
+        </div>
+
+        <div class="progress">
+          <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <p class="stage" id="run-stage">Starting…</p>
+
+        <div id="approval" class="approval" hidden>
+          <p class="approval-title">Your approval is needed</p>
+          <p class="approval-copy" id="approval-copy">
+            The agent reached the final cancellation click. Nothing happens until you approve.
+          </p>
+          <div class="approval-actions">
+            <button id="approve" class="primary" type="button">Approve final click</button>
+            <button id="reject" class="secondary" type="button">No, stop here</button>
+          </div>
+        </div>
+
+        <div class="run-actions">
+          <button id="open-web" class="secondary" type="button">Open in web app</button>
+          <button id="stop" class="secondary danger" type="button">Stop run</button>
+        </div>
+
+        <p class="eyebrow section-title">Agent activity</p>
+        <ol id="events" class="events"></ol>
+
+        <p class="eyebrow section-title">Dark patterns found</p>
+        <ul id="detections" class="detections"></ul>
+      </div>
+    </section>
+
+    <!-- ── Accounts ──────────────────────────────────────────────── -->
+    <section id="tab-accounts" class="tab-panel" role="tabpanel" hidden>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Subscription accounts</p>
+          <p class="section-copy">Accounts the agent can cancel for you.</p>
+        </div>
+        <button id="add-toggle" class="small" type="button">Add</button>
+      </div>
+
+      <form id="add-form" class="card form" hidden>
+        <label>Service name<input id="f-service" required placeholder="Netflix" /></label>
+        <label>Account page<input id="f-url" required placeholder="https://netflix.com/account" /></label>
+        <label>Account email <span>(optional)</span><input id="f-email" type="email" placeholder="you@example.com" /></label>
+        <label>Plan <span>(optional)</span><input id="f-plan" placeholder="Premium" /></label>
+        <div class="row">
+          <label>Price <span>(optional)</span><input id="f-price" placeholder="649" /></label>
+          <label>Currency
+            <select id="f-currency">
+              <option value="INR">INR</option>
+              <option value="USD">USD</option>
+              <option value="EUR">EUR</option>
+              <option value="GBP">GBP</option>
+            </select>
+          </label>
+        </div>
+        <div class="row end">
+          <button type="button" id="add-cancel" class="secondary small">Cancel</button>
+          <button type="submit" id="add-save" class="primary small">Save account</button>
+        </div>
+      </form>
+
+      <ul id="accounts" class="accounts"></ul>
+    </section>
+
+    <!-- ── Settings ──────────────────────────────────────────────── -->
+    <section id="tab-settings" class="tab-panel" role="tabpanel" hidden>
+      <div class="card">
+        <p class="eyebrow">Connection</p>
+        <div id="account-box" class="account-box" hidden>
+          <div class="avatar" id="settings-avatar">T</div>
+          <div class="account-copy">
+            <p id="settings-name" class="user-name">Signed in</p>
+            <p id="settings-email" class="user-email"></p>
+            <p id="settings-expiry" class="user-email"></p>
+          </div>
+        </div>
+
+        <form id="connect-form" class="form" hidden>
+          <p class="section-copy">
+            Create a one-time code in the web app under <strong>Connections</strong>, then paste it here.
+          </p>
+          <label>Connection code<input id="s-code" maxlength="9" placeholder="ABCD-EFGH" spellcheck="false" /></label>
+          <button type="submit" id="s-connect" class="primary small">Connect</button>
+        </form>
+
+        <button id="disconnect" class="secondary small" type="button" hidden>Disconnect extension</button>
+      </div>
+
+      <div class="card">
+        <p class="eyebrow">App address</p>
+        <form id="url-form" class="form">
+          <input id="s-url" type="url" placeholder="http://localhost:3000" spellcheck="false" />
+          <button type="submit" class="secondary small">Save address</button>
+        </form>
+        <p class="fineprint">
+          The extension stores a signed 7-day token in <code>chrome.storage.local</code>. It never stores your password.
+        </p>
+      </div>
+
+      <div class="card">
+        <p class="eyebrow">Privacy</p>
+        <p class="fineprint">
+          Dark-pattern checks run locally on the page. Only pages you explicitly hand to the agent, and the accounts you
+          add, are sent to your TrapKiller app.
+        </p>
+      </div>
+    </section>
+
+    <div id="toast" class="toast" hidden></div>
+    <script type="module" src="sidepanel.js"></script>
+  </body>
+</html>

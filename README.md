@@ -19,7 +19,10 @@ npm run dev                        # http://localhost:3000
 Then try it on the built-in **StreamVault** test site (a fake streaming service with planted dark patterns, served at `/demo-target/account`):
 
 - **Scan a page:** open the app, press "Try the StreamVault test site", and read the verdict.
-- **Agent:** press "Hand it to the agent", watch it work through the page, and approve the final step.
+- **Agent:** choose **Cancel a subscription** or **Inspect the page**, watch it work, and approve the final step.
+- **Extension:** load `extension/` unpacked in Chrome or Edge, pair it from **Connections**, and browse any account page.
+
+Auth is optional in local development: requests fall back to the demo account. Set `AUTH_REQUIRED=true` (or run a production build) to require a real sign-in.
 
 ## Project structure
 
@@ -28,7 +31,8 @@ src/
   app/
     page.tsx              landing page
     (app)/                the app: dashboard, scanner, agent, tasks, activity, security, settings, demo
-    api/                  REST API (scanner, agent sessions, approvals, cancellations, activity, profile, health)
+    api/                  REST API (auth, subscriptions, scanner, agent sessions, approvals, cancellations, activity, profile, health)
+    (auth)/sign-in/       sign-in and registration
     demo-target/          StreamVault test site with planted dark patterns
   components/             UI (layout shell, agent, browser preview, shared ui)
   lib/                    client-side helpers: API client, services, types, constants
@@ -40,6 +44,7 @@ src/
     llm/                  optional OpenAI-compatible LLM client (OpenAI, Mistral…)
     security/             SSRF guard, rate limiting, idempotency, errors
     supabase/  db/  auth/  queue/  api/
+extension/                Chrome/Edge MV3 extension (plain JS, no build step)
   types/                  shared server types (agent, API, database)
   proxy.ts                Next.js proxy: CORS
 supabase/                 migrations, seed, local config
@@ -57,7 +62,8 @@ video/                    Remotion pitch video (separate package)
 | UI | Tailwind CSS v4, Framer Motion, Radix UI, Zustand |
 | Agent | LangGraph JS, Playwright (headless Chromium), optional OpenAI-compatible LLM |
 | Neural detector | MiniLM sentence-embedding transformer run in-process (transformers.js / ONNX) with a classification head trained on the ec-darkpattern dataset |
-| Data | In-memory store with a single demo user (no sign-in) |
+| Data | In-memory dev store or Supabase Postgres (custom auth: scrypt + HS256 JWT) |
+| Extension | Chrome/Edge Manifest V3, plain JavaScript, `chrome.storage.local` |
 | Tests | Vitest |
 
 ## Scripts
@@ -66,13 +72,39 @@ video/                    Remotion pitch video (separate package)
 | ------- | ------------ |
 | `npm run dev` | Start the app on port 3000 |
 | `npm run build` / `npm start` | Production build and server |
-| `npm test` | Vitest suites (13 suites, 82 tests) |
+| `npm test` | Vitest suites (20 suites, 139 tests) |
 | `npm run typecheck` / `npm run lint` | TypeScript and ESLint |
 | `npm run smoke` | Scripted run against the test site (needs the dev server running) |
 | `npm run db:start` / `db:reset` / `db:types` | Local Supabase helpers |
 | `npm run neural:train` | Retrain the neural detector's classification head (downloads the dataset, prints held-out accuracy, writes `src/server/detection/neural-head.json`) |
 | `npm run graph:seed` | One-off: create Neo4j constraints and load the pattern taxonomy + indicator phrases |
 | `npm run tinyfish:smoke` | Live check of all four TinyFish APIs (Search, Fetch, Browser, Web Agent) against the public test site; uses real TinyFish credits |
+
+## Browser extension
+
+`extension/` is a Manifest V3 extension for Chrome and Edge. It runs the dark-pattern phrase rules locally on every page, highlights what it finds, and hands an account page to the TrapKiller agent when you ask it to.
+
+**Load it**
+
+1. Open `chrome://extensions` (or `edge://extensions`) and enable **Developer mode**.
+2. Choose **Load unpacked** and select the `extension/` folder in this repository.
+3. In the web app, open **Connections** and press **Create connection code**.
+4. Open the extension popup, paste the 8-character code, and press **Connect**.
+
+The code is single-use and expires in 5 minutes. It is exchanged for a signed 7-day JWT; the extension stores that token in `chrome.storage.local`, restricts that storage to trusted extension contexts, and never stores your password. You can also sign in with email and password directly from the popup, and disconnect at any time.
+
+**What it does**
+
+- Highlights likely dark patterns in place with a small badge and a shadow-DOM pill that page CSS cannot break.
+- **Add this page** saves the current account page as a subscription account. Query strings and fragments are dropped before saving, because billing URLs often carry session tokens.
+- **Cancel with the agent** starts a cancellation run. The agent stops on the final confirmation screen; approve it in the run console or the web app.
+- **Inspect this page only** starts a read-only dark-pattern run that clicks nothing.
+
+Chrome only lets an extension open its side panel from a user gesture. The popup opens it directly; actions started from the in-page pill fall back to opening the same run console in a tab, so approval always has a home.
+
+The extension calls the same REST API as the web app. CORS allows `chrome-extension://` and `moz-extension://` origins, and bearer-token requests are exempt from the cookie CSRF check by design.
+
+See `extension/README.md` for the message protocol, permissions and threat model.
 
 ## Neural detector
 
@@ -132,6 +164,13 @@ Copy `.env.example` to `.env.local`. Everything is optional in dev mode.
 | Variable | Notes |
 | -------- | ----- |
 | `SUPABASE_DEV_MODE` | Set `"false"` to turn on SSRF blocking of private and loopback addresses. Always on when deployed to Vercel. |
+| `AUTH_REQUIRED` | `true` requires a signed-in account. Defaults to `true` when `NODE_ENV=production`, `false` in local dev. |
+| `AUTH_JWT_SECRET` | HS256 signing key for session tokens. Use at least 32 random characters. Required in production: the server refuses to sign or verify sessions without it. |
+| `AUTH_PAIRING_PEPPER` | Extra secret mixed into connection-code hashes. Falls back to `AUTH_JWT_SECRET`. |
+| `DEMO_LOGIN_ENABLED` | `true`/`false` to force the one-click demo button on or off. Defaults to on outside production. |
+| `DEMO_PASSWORD` | Password for the seeded demo account (default `TrapKiller!2026`). |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only key used by the API. Required whenever `NEXT_PUBLIC_SUPABASE_URL` is set, because custom auth has no `auth.uid()`; the server throws instead of silently falling back to the anon key. The API layer enforces ownership. |
+| `CORS_ORIGIN` | Comma-separated extra origins allowed to call the API (the extension origins are always allowed). |
 | `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL` | Optional LLM fallback for planning and classification, e.g. `https://api.mistral.ai/v1` with `mistral-large-latest` |
 | `NEO4J_URI`, `NEO4J_USERNAME`, `NEO4J_PASSWORD`, `NEO4J_DATABASE` | Optional Neo4j knowledge graph and agent memory. Detection reads prior findings, co-occurring patterns and example phrases; planning reuses clicks from verified runs; action and verification write back. LLM findings are kept only if their evidence quote appears verbatim on the page. Run `npm run graph:seed` once. It also keeps a path map of each cancellation flow (pages linked by the clicks between them), which the planner uses to follow the shortest known route and to ask for approval before the click that lands on the cancelled page. The graph also holds what the agent learns from rewards: clicks are rewarded when a run is verified, and findings are rewarded by the "Is this really a dark pattern?" buttons in the scanner. |
 | `TINYFISH_API_KEY` | Turns on TinyFish: public pages open in a TinyFish cloud browser (local Chromium is the fallback), the scanner adds TinyFish Fetch text, a typed name runs TinyFish Search, and the Agent page gets "Run with the TinyFish agent" |
@@ -149,7 +188,11 @@ Copy `.env.example` to `.env.local`. Everything is optional in dev mode.
 | POST | `/api/graph/feedback` | Mark a finding correct or a false alarm (the detector's reward signal) |
 | GET | `/api/graph/sites` | Sites ranked by trap score, with the shortest known cancel route, for the `/sites` page |
 | GET | `/api/graph/learning` | What the agent has learned and which findings still need a verdict, for the `/learning` page |
-| POST | `/api/agent/start` | Start an agent run (202, runs in the background) |
+| POST | `/api/auth/register` · `/api/auth/login` · `/api/auth/demo` | Create an account, sign in, or start the demo session |
+| POST | `/api/auth/pairing` · `/api/auth/pair` | Create / redeem a one-time extension connection code |
+| GET/POST | `/api/auth/me` · `/api/auth/logout` · `/api/auth/config` | Current account, sign out, public auth config |
+| GET/POST | `/api/subscriptions` · `/api/subscriptions/[id]` | Subscription accounts (PATCH/DELETE by id) |
+| POST | `/api/agent/start` | Start an agent run with an explicit `goal` (202, runs in the background) |
 | GET | `/api/agent/[id]` · `/api/agent/[id]/events` · `/api/agent/[id]/proof` | Session, event log, proof screenshot |
 | POST | `/api/agent/[id]/approve` · `/reject` · `/stop` | Human decisions |
 | GET/POST | `/api/cancellations` · `/api/cancellations/[id]` · `/[id]/stop` | Cancellation tasks |
@@ -163,6 +206,11 @@ Copy `.env.example` to `.env.local`. Everything is optional in dev mode.
 - **Safe actions only:** the agent can click, type, scroll and wait. Page text is treated as data, never as instructions.
 - **Stop anytime:** each pipeline step checks whether the session was stopped before it runs.
 - **SSRF guard, rate limits, idempotency keys:** in `src/server/security/`. SSRF blocking of private addresses applies when `SUPABASE_DEV_MODE=false` or on Vercel.
+- **Explicit goals:** a run's goal comes from the caller. A URL-only deep link defaults to the read-only `detect_dark_patterns`; the app never guesses "cancel" from a URL.
+- **Account isolation:** the server uses the service role, so every query filters by the authenticated user id. Sessions, events, approvals, proofs and subscription accounts are all ownership-checked.
+- **Credentials:** scrypt with a unique 16-byte salt per user, constant-time verification, and a dummy hash for unknown emails so login timing does not reveal registered accounts. Only the service role can read `app_users`; RLS has no client policies.
+- **CSRF:** cookie-authenticated writes need the double-submit `tk_csrf` token and a same-origin `Origin`. A missing CSRF cookie is rejected, not skipped. Bearer-token requests from the extension are exempt by design.
+- **Subscription URLs:** stored without query strings or fragments, and one account per domain per user is enforced by a unique index as well as an API check.
 
 ## Deployment
 

@@ -35,7 +35,7 @@ const bodySchema = z
   .strict();
 
 export const POST = api(async (req: Request) => {
-  const user = await requireUser();
+  const user = await requireUser(req);
   const body = parseOrThrow(bodySchema, await req.json());
   if (!tinyfishEnabled()) throw new ValidationError("The TinyFish agent needs TINYFISH_API_KEY.");
   const url = await validateTargetUrl(body.url);
