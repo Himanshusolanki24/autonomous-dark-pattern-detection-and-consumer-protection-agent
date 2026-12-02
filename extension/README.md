@@ -15,6 +15,16 @@ Plain JavaScript, no build step: load the folder unpacked and it runs.
 
 The app address defaults to `http://localhost:3000`. Change it under **Settings → App address** when the app runs elsewhere; a remote address must use `https://` because passwords and tokens travel over that connection. To sign in without a pairing code, use **Sign in with email instead** in the popup; the password is sent once to `/api/auth/login` and never stored.
 
+## Build a store zip
+
+The source tree points at localhost so unpacked development keeps working. The packaging script copies the extension, stamps the production app URL into `lib/api.js`, and writes a zip with `manifest.json` at its root:
+
+```bash
+npm run extension:package -- --app-url https://your-app.example.com
+```
+
+The result is `dist/trapkiller-extension-<version>.zip`. Upload that file in the Chrome Web Store developer console. Bump `version` in `manifest.json` for every upload. Store listing copy and permission justifications live in `docs/store/listing.md`.
+
 ## What each surface does
 
 | Surface | Purpose |

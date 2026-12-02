@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "description": "TrapKiller — AI agent that detects dark patterns and safely navigates subscription cancellation with human approval.",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -19,7 +22,8 @@
     "smoke": "tsx scripts/smoke-agent.ts",
     "graph:seed": "tsx scripts/seed-graph.ts",
     "neural:train": "tsx scripts/train-neural.ts",
-    "tinyfish:smoke": "tsx scripts/tinyfish-smoke.ts"
+    "tinyfish:smoke": "tsx scripts/tinyfish-smoke.ts",
+    "extension:package": "node scripts/package-extension.mjs"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.1",

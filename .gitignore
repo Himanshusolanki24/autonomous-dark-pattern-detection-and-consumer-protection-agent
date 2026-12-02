@@ -18,6 +18,7 @@ next-env.d.ts
 /coverage/
 /test-results/
 /playwright-report/
+/dist/
 
 # supabase local db
 supabase/.branches
