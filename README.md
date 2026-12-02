@@ -93,6 +93,16 @@ video/                    Remotion pitch video (separate package)
 
 The code is single-use and expires in 5 minutes. It is exchanged for a signed 7-day JWT; the extension stores that token in `chrome.storage.local`, restricts that storage to trusted extension contexts, and never stores your password. You can also sign in with email and password directly from the popup, and disconnect at any time.
 
+**Package it for the store**
+
+The source tree points at `http://localhost:3000` so unpacked development keeps working. Stamp the production URL and build the upload zip in one step:
+
+```bash
+npm run extension:package -- --app-url https://your-app.example.com
+```
+
+That writes `dist/trapkiller-extension-<version>.zip` with `manifest.json` at the archive root. Bump `manifest.json`'s `version` for every upload. The listing copy, permission justifications, reviewer test steps, privacy policy and 1280×800 screenshots are in [`docs/store/listing.md`](docs/store/listing.md).
+
 **What it does**
 
 - Highlights likely dark patterns in place with a small badge and a shadow-DOM pill that page CSS cannot break.
