@@ -4,11 +4,16 @@
 // Never trusts the agent's own assertion alone.
 // =============================================================================
 
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import type { AgentState } from "../state";
 import type { NodeHandler, RuntimeContext } from "../graph";
 import { perceive } from "@/server/browser/perception";
 import { emitEvent } from "../events";
 import { recordOutcome } from "@/server/graph/neo4j";
+import { createAdminClient } from "@/server/supabase/admin";
+
+const PROOF_RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
 
 const SUCCESS_MARKERS = [
   "subscription is cancelled",
@@ -50,16 +55,37 @@ export const verifyNode: NodeHandler = async (
   await recordOutcome(state.sessionId, state.goal, perception.url, confirmed ? "verified" : "unverified");
 
   // Capture proof regardless so the user always has evidence to inspect.
+  // Production is serverless, so the private Supabase bucket is the durable
+  // store; a local directory is only used by the zero-setup dev mode.
   let proofPath: string | undefined;
-  if (proofsDir) {
-    try {
-      const name = `proof_${state.sessionId}_${Date.now()}.png`;
-      proofPath = await browser.page.screenshot({ path: `${proofsDir}/${name}` }).then(
-        () => `${proofsDir}/${name}`
-      );
-    } catch {
-      proofPath = undefined;
+  try {
+    const name = `proof_${state.sessionId}_${Date.now()}.png`;
+    const png = await browser.page.screenshot({ type: "png" });
+
+    if (process.env.NEXT_PUBLIC_SUPABASE_URL) {
+      const objectPath = `${state.userId}/${state.sessionId}/${name}`;
+      const { error } = await createAdminClient()
+        .storage.from("agent-proofs")
+        .upload(objectPath, new Uint8Array(png), {
+          contentType: "image/png",
+          upsert: false,
+          metadata: {
+            expires_at: new Date(Date.now() + PROOF_RETENTION_MS).toISOString(),
+          },
+        });
+      if (error) throw error;
+      proofPath = objectPath;
+    } else if (proofsDir) {
+      await mkdir(proofsDir, { recursive: true });
+      await writeFile(join(proofsDir, name), png);
+      proofPath = join(proofsDir, name);
     }
+  } catch (err) {
+    console.warn(
+      `[verification] proof capture failed for ${state.sessionId}:`,
+      (err as Error).message
+    );
+    proofPath = undefined;
   }
   if (proofPath && state.taskId) {
     await supabase

@@ -208,7 +208,7 @@ export default function SecurityPage() {
             {
               icon: Camera,
               title: "Temporary screenshots",
-              body: "Proof screenshots are retained only for the duration of your session, then deleted. They are written to backend/.proofs/ and only used as your evidence.",
+              body: "Proof screenshots live in private object storage, are served only to your account, and are deleted after 7 days.",
               tone: "bg-zinc-100 text-zinc-600",
             },
             {
@@ -329,7 +329,7 @@ export default function SecurityPage() {
             {
               icon: Eye,
               title: "Screenshot evidence",
-              body: "Screenshots are taken at verification to provide proof of outcome. They are stored temporarily in backend/.proofs/ and only visible to you.",
+              body: "Screenshots are taken at verification to provide proof of outcome. They are stored in private object storage and only visible to you.",
               tone: "bg-success-soft text-emerald-600",
             },
             {
@@ -350,7 +350,7 @@ export default function SecurityPage() {
           <FeatureCard
             icon={FileCheck}
             title="Proof evidence"
-            body="A proof chain (page state, screenshot, confirmation detection) is written to backend/.proofs/ at session completion. The proof ID is shown in the Agent view."
+            body="A proof chain (page state, screenshot, confirmation detection) is stored privately at session completion. The proof ID is shown in the Agent view."
             tone="bg-success-soft text-emerald-600"
           />
           <FeatureCard

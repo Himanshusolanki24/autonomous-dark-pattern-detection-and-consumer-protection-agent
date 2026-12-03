@@ -348,11 +348,12 @@ export default function SettingsPage() {
 
         <div className="mt-3 rounded-xl border border-border bg-zinc-50/70 p-3">
           <p className="text-[11.5px] leading-5 text-zinc-500">
-            Proof files are written to{" "}
+            Proof files live in the private{" "}
             <code className="rounded bg-zinc-200/70 px-1 py-0.5 font-mono text-[10.5px] text-zinc-700">
-              .proofs/
+              agent-proofs
             </code>{" "}
-            and are only accessible server-side. They are never exposed publicly.
+            bucket and are served through short-lived signed links. They are never
+            exposed publicly.
           </p>
         </div>
 

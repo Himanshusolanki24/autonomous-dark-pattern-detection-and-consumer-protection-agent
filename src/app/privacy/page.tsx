@@ -58,9 +58,9 @@ export default function PrivacyPage() {
             cancellation tasks and audit records.
           </li>
           <li>
-            Proof screenshots captured during a run. They are stored on the application
-            server, served only to the account that owns the run, and deleted by a
-            retention job after 7 days.
+            Proof screenshots captured during a run. They are stored in private object
+            storage, served only to the account that owns the run through short-lived
+            signed links, and deleted by a retention job after 7 days.
           </li>
         </ul>
 
