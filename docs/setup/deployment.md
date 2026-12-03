@@ -55,5 +55,5 @@ always resumable from any instance.
 - [ ] Migrations applied (`supabase/migrations/`) and `types/database.ts` in sync
 - [ ] `npx playwright install chromium` run on the deploy target
 - [ ] Rate-limit buckets are in-memory (per instance) — fine for MVP
-- [ ] Proof retention job scheduled (`scripts/cleanup-proofs.ts` or Supabase cron)
+- [x] Proof retention job scheduled — `/api/cron/proofs` runs daily from `vercel.json`; set `CRON_SECRET` so only Vercel can invoke it
 - [ ] `npm run lint && npm run typecheck && npm run test && npm run build` green

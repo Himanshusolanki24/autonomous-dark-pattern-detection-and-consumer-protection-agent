@@ -36,6 +36,7 @@ Files:
 | `003_indexes.sql` | Query + rate-limit indexes |
 | `004_functions_triggers.sql` | `handle_new_user`, `set_updated_at`, approval expiry, Realtime publication |
 | `005_storage.sql` | Private `agent-proofs` bucket + retention |
+| `007_proof_retention.sql` | Age-based proof deletion (matches the daily Vercel cron) |
 | `seed.sql` | Demo records (optional) |
 
 ## 3. Regenerate TypeScript types after any schema change
