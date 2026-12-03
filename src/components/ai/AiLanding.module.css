@@ -1,0 +1,297 @@
+/* =============================================================================
+   AiLanding — a dark, editorial product page.
+   Scoped to the /ai route so the rest of the app keeps its light Evidence Lab
+   palette. Layout lives in Tailwind; only texture, masks and mockup chrome live
+   here.
+   ============================================================================= */
+
+.root {
+  --ai-bg: #08090a;
+  --ai-panel: #0d0f11;
+  --ai-panel-2: #121417;
+  --ai-ink: #f7f8f8;
+  --ai-muted: #8a8f98;
+  --ai-dim: #5f646c;
+  --ai-line: rgba(255, 255, 255, 0.08);
+  --ai-line-strong: rgba(255, 255, 255, 0.14);
+  --ai-amber: #ffd54a;
+  --ai-amber-deep: #f2b53c;
+  --ai-indigo: #8b93ff;
+
+  position: relative;
+  min-height: 100vh;
+  overflow-x: clip;
+  background: var(--ai-bg);
+  color: var(--ai-ink);
+  color-scheme: dark;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.root ::selection {
+  background: var(--ai-amber);
+  color: var(--ai-bg);
+}
+
+.root a,
+.root button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Film grain. Fixed, non-interactive, and faint enough to survive JPEG export. */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ── Navigation ───────────────────────────────────────────────────────────── */
+
+.nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 70;
+  height: 72px;
+  border-bottom: 1px solid transparent;
+  transition: background-color 240ms ease, border-color 240ms ease, backdrop-filter 240ms ease;
+}
+
+.navScrolled {
+  border-bottom-color: var(--ai-line);
+  background: rgba(8, 9, 10, 0.72);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+}
+
+/* ── Hero ─────────────────────────────────────────────────────────────────── */
+
+.hero {
+  position: relative;
+  min-height: 920px;
+  overflow: hidden;
+  padding-top: 72px;
+}
+
+.heroScene {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 720px;
+  overflow: hidden;
+  background:
+    radial-gradient(1000px 560px at 50% -8%, rgba(139, 147, 255, 0.2), transparent 66%),
+    radial-gradient(720px 420px at 82% 18%, rgba(255, 213, 74, 0.09), transparent 68%),
+    #08090a;
+  mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 98%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 98%);
+}
+
+.heroGrid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.6;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 96px 96px;
+  mask-image: radial-gradient(760px 520px at 50% 18%, #000 8%, transparent 76%);
+  -webkit-mask-image: radial-gradient(760px 520px at 50% 18%, #000 8%, transparent 76%);
+}
+
+.heroPreview {
+  position: absolute;
+  left: 50%;
+  top: 104px;
+  width: min(1220px, calc(100vw - 96px));
+  transform: translateX(-50%) perspective(1800px) rotateX(6deg);
+  transform-origin: top center;
+  opacity: 1;
+  filter: brightness(1.06) saturate(1.05);
+}
+
+.heroFade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgba(8, 9, 10, 0) 0%, rgba(8, 9, 10, 0.03) 32%, rgba(8, 9, 10, 0.58) 64%, rgba(8, 9, 10, 0.94) 86%, #08090a 98%),
+    radial-gradient(900px 420px at 50% 68%, transparent 0%, rgba(8, 9, 10, 0.3) 82%);
+}
+
+/* ── Shared surfaces ──────────────────────────────────────────────────────── */
+
+.stage {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--ai-line);
+  border-radius: 12px;
+  background:
+    radial-gradient(120% 100% at 50% 0%, #2b2f34 0%, #191c20 34%, #0d0f12 72%, #090b0d 100%);
+}
+
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(70% 60% at 50% -10%, rgba(255, 255, 255, 0.11), transparent 62%);
+  pointer-events: none;
+}
+
+.stageInner {
+  position: relative;
+  z-index: 1;
+  padding: clamp(14px, 3vw, 44px);
+}
+
+.window {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: #0a0c0e;
+  box-shadow:
+    0 60px 120px -48px rgba(0, 0, 0, 0.95),
+    0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+}
+
+.windowChrome {
+  background: linear-gradient(to bottom, #181b1f, #121417);
+}
+
+/* ── Feature grid ─────────────────────────────────────────────────────────── */
+
+.featureGrid {
+  border-top: 1px solid var(--ai-line);
+  border-left: 1px solid var(--ai-line);
+}
+
+.featureCell {
+  position: relative;
+  border-right: 1px solid var(--ai-line);
+  border-bottom: 1px solid var(--ai-line);
+  transition: background-color 260ms ease;
+}
+
+.featureCell:hover {
+  background: rgba(255, 255, 255, 0.018);
+}
+
+.featureCell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 320ms ease;
+  background: radial-gradient(420px 220px at 50% 0%, rgba(255, 213, 74, 0.06), transparent 70%);
+}
+
+.featureCell:hover::after {
+  opacity: 1;
+}
+
+/* ── Proof band ───────────────────────────────────────────────────────────── */
+
+.proofWhite {
+  background: #f7f8f8;
+  color: #08090a;
+}
+
+.proofAmber {
+  background: var(--ai-amber);
+  color: #08090a;
+}
+
+/* ── Small parts ──────────────────────────────────────────────────────────── */
+
+.dotGrid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.hairline {
+  border-color: var(--ai-line);
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.amberGlow {
+  box-shadow: 0 0 0 1px rgba(255, 213, 74, 0.18), 0 24px 70px -30px rgba(255, 213, 74, 0.45);
+}
+
+.mono {
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.linkArrow {
+  transition: transform 220ms ease;
+}
+
+.group:hover .linkArrow {
+  transform: translate(2px, -2px);
+}
+
+/* Product mockups keep their proportions while type steps down. */
+.mockText {
+  font-size: clamp(7.5px, 0.72vw, 11px);
+  line-height: 1.45;
+}
+
+.mockTitle {
+  font-size: clamp(13px, 1.35vw, 22px);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.mockPill {
+  font-size: clamp(6.5px, 0.62vw, 9px);
+  line-height: 1;
+}
+
+@media (max-width: 900px) {
+  .hero {
+    min-height: 780px;
+  }
+
+  .heroScene {
+    height: 560px;
+  }
+
+  .heroPreview {
+    top: 84px;
+    width: calc(100vw - 40px);
+    opacity: 0.55;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero {
+    min-height: 720px;
+  }
+
+  .heroScene {
+    height: 460px;
+  }
+
+  .heroPreview {
+    top: 78px;
+    width: 720px;
+    left: 50%;
+    transform: translateX(-50%) scale(0.52);
+    transform-origin: top center;
+    opacity: 0.62;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav,
+  .linkArrow,
+  .featureCell,
+  .featureCell::after {
+    transition: none;
+  }
+}
