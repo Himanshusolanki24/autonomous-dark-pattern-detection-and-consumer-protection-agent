@@ -5,11 +5,14 @@ parentheses.
 
 ## Name (45)
 
-`TrapKiller — Dark Pattern Detector`
+`TrapKiller — Dark Pattern & Auto-Cancel Guard`
+
+The store takes the item name from `manifest.json`, so this must stay in sync with
+that file.
 
 ## Short description (132)
 
-`Spot dark patterns and cancel subscriptions with an AI agent. You approve the final click.`
+`Spot dark patterns in place and cancel subscriptions with an AI agent that stops for your approval before the final click.`
 
 ## Detailed description
 
@@ -110,12 +113,12 @@ Playwright from the real popup and side-panel pages.
 
 ## Pre-submission checklist
 
-- [ ] App deployed on HTTPS and `/api/auth/config` returns 200.
-- [ ] Supabase resource restored and migration `006_auth_subscriptions.sql` applied.
-- [ ] `AUTH_JWT_SECRET` and `NEXT_PUBLIC_APP_URL` set in the hosting environment.
-- [ ] `npm run extension:package -- --app-url https://your-app` produces the zip.
-- [ ] `manifest.json` version bumped for every upload.
-- [ ] Zip has `manifest.json` at its root (the packaging script does this).
-- [ ] Privacy policy URL opens without signing in.
+- [x] App deployed on HTTPS and `/api/auth/config` returns 200.
+- [x] Supabase resource restored and migration `006_auth_subscriptions.sql` applied.
+- [x] `AUTH_JWT_SECRET` and `NEXT_PUBLIC_APP_URL` set in the hosting environment.
+- [x] `npm run extension:package -- --app-url https://your-app` produces the zip.
+- [x] `manifest.json` version bumped for every upload.
+- [x] Zip has `manifest.json` at its root (the packaging script does this).
+- [x] Privacy policy URL opens without signing in.
 - [ ] Developer account registered and the $5 fee paid.
-- [ ] Listing screenshots captured at 1280×800.
+- [x] Listing screenshots captured at 1280×800 against production.

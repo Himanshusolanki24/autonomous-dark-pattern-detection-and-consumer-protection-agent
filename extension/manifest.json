@@ -2,19 +2,35 @@
   "manifest_version": 3,
   "name": "TrapKiller — Dark Pattern & Auto-Cancel Guard",
   "version": "1.0.0",
-  "description": "Spots manipulative dark patterns and hands subscription cancellation to the TrapKiller agent, with human approval before the final click.",
+  "description": "Spot dark patterns in place and cancel subscriptions with an AI agent that stops for your approval before the final click.",
   "minimum_chrome_version": "114",
-  "permissions": ["storage", "sidePanel", "tabs", "activeTab"],
-  "host_permissions": ["http://*/*", "https://*/*"],
+  "permissions": [
+    "storage",
+    "sidePanel",
+    "tabs",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
   "background": {
     "service_worker": "background/service-worker.js",
     "type": "module"
   },
   "content_scripts": [
     {
-      "matches": ["http://*/*", "https://*/*"],
-      "js": ["content/detector.js", "content/highlighter.js"],
-      "css": ["content/content.css"],
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content/detector.js",
+        "content/highlighter.js"
+      ],
+      "css": [
+        "content/content.css"
+      ],
       "run_at": "document_idle",
       "all_frames": false
     }
