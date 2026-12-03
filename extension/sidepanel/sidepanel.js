@@ -7,7 +7,6 @@
 const $ = (id) => document.getElementById(id);
 
 const els = {
-  pageHost: $("page-host"),
   refresh: $("refresh"),
   banner: $("banner"),
   tabs: Array.from(document.querySelectorAll("[data-tab]")),
@@ -196,7 +195,6 @@ function renderConnection() {
 function renderTabContext() {
   const tab = state && state.tab;
   const usable = Boolean(tab && tab.url && isWebUrl(tab.url));
-  els.pageHost.textContent = usable ? domainOf(tab.url) : "No active web page";
   const known = usable ? accounts.find((a) => a.domain === domainOf(tab.url)) : null;
   els.startHere.disabled = !usable || !(state && state.connected);
   els.inspectHere.disabled = !usable || !(state && state.connected);
