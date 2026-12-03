@@ -36,7 +36,7 @@ import { ApprovalStage, AuditStage, DetectionStage, RunConsole } from "./mockups
 
 const REPO =
   "https://github.com/Himanshusolanki24/autonomous-dark-pattern-detection-and-consumer-protection-agent";
-const EXTENSION = `${REPO}/tree/main/extension`;
+const EXTENSION = `${REPO}/tree/main/extension#install`;
 
 const NAV = [
   { label: "Detection", href: "#detection" },
@@ -342,8 +342,8 @@ export function HomePage() {
                   The agent is deliberately narrow. Four actions, an SSRF firewall, and no secret retention — all
                   visible in the source.
                 </p>
-                <Link href="/security" className={s.sectionLink}>
-                  Read the security model
+                <Link href="/ai#safety" className={s.sectionLink}>
+                  Read the safety model
                   <ArrowUpRight size={13} strokeWidth={2} aria-hidden="true" />
                 </Link>
 
@@ -392,7 +392,7 @@ export function HomePage() {
             </>
           }
           copy="Start free. Cancel what you need today with a one-time pass, or keep protection running month to month. Prices in INR."
-          link={{ label: "Compare plans", href: "/pricing" }}
+          link={{ label: "Compare plans", href: "#pricing" }}
         >
           <div className={s.pricingGrid}>
             {PLANS.map((plan) => (
@@ -480,7 +480,7 @@ export function HomePage() {
                   <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
                 </Link>
                 <a href={EXTENSION} target="_blank" rel="noreferrer" className={s.btnGhost}>
-                  Get the extension
+                  Install from source
                   <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
                 </a>
               </div>
@@ -599,7 +599,7 @@ function Hero() {
               <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
             </Link>
             <a href={EXTENSION} target="_blank" rel="noreferrer" className={s.btnGhost}>
-              Get the extension
+              Install from source
               <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
             </a>
           </div>
@@ -727,7 +727,7 @@ function SiteFooter() {
               <Link href="/scanner" className={s.footerLink}>Scanner</Link>
               <Link href="/dashboard" className={s.footerLink}>Dashboard</Link>
               <Link href="/connections" className={s.footerLink}>Connections</Link>
-              <Link href="/pricing" className={s.footerLink}>Pricing</Link>
+              <Link href="#pricing" className={s.footerLink}>Pricing</Link>
             </div>
           </div>
 
@@ -735,7 +735,7 @@ function SiteFooter() {
             <p className={s.footerColTitle}>Resources</p>
             <div className={s.footerLinks}>
               <Link href="/ai" className={s.footerLink}>Product overview</Link>
-              <Link href="/security" className={s.footerLink}>Security</Link>
+              <Link href="#security" className={s.footerLink}>Security</Link>
               <a href={REPO} target="_blank" rel="noreferrer" className={s.footerLink}>GitHub</a>
               <a href={`${REPO}/issues`} target="_blank" rel="noreferrer" className={s.footerLink}>Issues</a>
             </div>
@@ -745,7 +745,7 @@ function SiteFooter() {
             <p className={s.footerColTitle}>Legal</p>
             <div className={s.footerLinks}>
               <Link href="/privacy" className={s.footerLink}>Privacy</Link>
-              <Link href="/security" className={s.footerLink}>Security model</Link>
+              <Link href="/ai#safety" className={s.footerLink}>Safety model</Link>
               <a href={REPO} target="_blank" rel="noreferrer" className={s.footerLink}>Source</a>
             </div>
           </div>
