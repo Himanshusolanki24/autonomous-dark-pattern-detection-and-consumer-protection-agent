@@ -129,12 +129,32 @@ async function syncSubscriptionOutcome(state: AgentState): Promise<void> {
     .eq("user_id", state.userId);
 }
 
+/**
+ * The graph uses "approval_gate" as an internal stage, but the database enum
+ * (agent_stage) does not. Writing it raw made the whole session update fail —
+ * silently, because the Supabase client returns errors instead of throwing —
+ * so the session stayed "running" and the approve endpoint refused to resume.
+ */
+function persistedStage(stage: string | undefined): "perception" | "detection" | "planning" | "action" | "verification" | null {
+  if (stage === "approval_gate") return "planning";
+  if (
+    stage === "perception" ||
+    stage === "detection" ||
+    stage === "planning" ||
+    stage === "action" ||
+    stage === "verification"
+  ) {
+    return stage;
+  }
+  return null;
+}
+
 async function persistFinalState(sessionId: string, state: AgentState): Promise<void> {
-  await createAdminClient()
+  const { error } = await createAdminClient()
     .from("agent_sessions")
     .update({
       status: state.status,
-      current_stage: (state.currentStage as "perception" | "detection" | "planning" | "action" | "verification") ?? null,
+      current_stage: persistedStage(state.currentStage),
       error_message: state.errorMessage ?? null,
       state: state as unknown as Json,
       completed_at:
@@ -143,6 +163,13 @@ async function persistFinalState(sessionId: string, state: AgentState): Promise<
           : null,
     })
     .eq("id", sessionId);
+
+  // A failed write used to be invisible: the run paused, but the session kept
+  // its old status, so approval could never resume it.
+  if (error) {
+    throw new Error(`Could not persist session ${sessionId}: ${error.message}`);
+  }
+
   await persistTaskOutcome(state);
 }
 
