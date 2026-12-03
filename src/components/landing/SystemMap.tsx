@@ -94,39 +94,66 @@ function Port({ x, y, on }: { x: number; y: number; on: boolean }) {
         "absolute h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 transition-colors duration-500",
         on ? "border-marker bg-marker shadow-[0_0_12px_rgba(255,213,74,0.6)]" : "border-[#0b1220] bg-white/80"
       )}
-      style={{ left: x, top: y }}
+      style={{ left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%` }}
       aria-hidden="true"
     />
   );
 }
 
-function NodeCard({ node, x, y, on, waiting }: { node: MapNode; x: number; y: number; on: boolean; waiting?: boolean }) {
+function NodeCard({
+  node,
+  x,
+  y,
+  on,
+  waiting,
+  onClick,
+}: {
+  node: MapNode;
+  x: number;
+  y: number;
+  on: boolean;
+  waiting?: boolean;
+  onClick?: () => void;
+}) {
   const Icon = node.icon;
   return (
-    <div
+    <button
+      type="button"
+      onClick={onClick}
       className={cn(
-        "absolute rounded-2xl border bg-[#141b2d] p-4 transition-all duration-500",
-        on ? "border-marker/40 opacity-100" : waiting ? "border-white/5 opacity-45" : "border-white/10 opacity-90"
+        "absolute rounded-2xl border bg-[#0e1424]/95 p-3 text-left transition-all duration-500 hover:border-white/25 xl:p-4",
+        on
+          ? "border-amber-400/50 opacity-100 shadow-[0_12px_32px_-16px_rgba(251,191,36,0.35)]"
+          : waiting
+            ? "border-white/[0.06] opacity-50"
+            : "border-white/10 opacity-90"
       )}
-      style={{ left: x, top: y, width: CARD_W, height: CARD_H }}
+      style={{
+        left: `${(x / W) * 100}%`,
+        top: `${(y / H) * 100}%`,
+        width: `${(CARD_W / W) * 100}%`,
+        height: `${(CARD_H / H) * 100}%`,
+      }}
     >
-      <div className="flex items-center gap-2">
-        <Icon className={cn("h-4 w-4", on ? "text-marker" : "text-white/70")} aria-hidden="true" />
-        <p className="whitespace-nowrap text-[14px] font-semibold text-white">{node.title}</p>
+      <div className="flex items-center gap-1.5 xl:gap-2">
+        <Icon className={cn("h-3.5 w-3.5 shrink-0 xl:h-4 xl:w-4", on ? "text-amber-400" : "text-white/70")} aria-hidden="true" />
+        <p className="truncate text-[12.5px] font-semibold text-white xl:text-[14px]">{node.title}</p>
         <OwnerChip owner={node.owner} />
-        <GripVertical className="ml-auto h-3.5 w-3.5 text-white/20" aria-hidden="true" />
+        <GripVertical className="ml-auto hidden h-3.5 w-3.5 shrink-0 text-white/20 xl:block" aria-hidden="true" />
       </div>
-      <p className="mt-2 truncate font-mono text-[12px] text-white/85">{node.line}</p>
-      <p className="mt-0.5 truncate text-[11.5px] text-white/45">{node.sub}</p>
+      <p className="mt-1.5 truncate font-mono text-[11px] text-white/85 xl:mt-2 xl:text-[12px]">{node.line}</p>
+      <p className="mt-0.5 truncate text-[10.5px] text-white/45 xl:text-[11.5px]">{node.sub}</p>
       {node.port ? (
-        <p className="absolute bottom-3 right-6 font-mono text-[11px] text-white/50">{node.port}</p>
+        <p className="absolute bottom-2.5 right-5 font-mono text-[10px] text-white/50 xl:bottom-3 xl:right-6 xl:text-[11px]">
+          {node.port}
+        </p>
       ) : (
-        <p className="absolute bottom-3 left-4 flex items-center gap-1.5 text-[11.5px] text-white/45">
-          <span className={cn("h-1.5 w-1.5 rounded-full", on ? "bg-marker" : "bg-white/30")} />
+        <p className="absolute bottom-2.5 left-3 flex items-center gap-1.5 text-[10.5px] text-white/45 xl:bottom-3 xl:left-4 xl:text-[11.5px]">
+          <span className={cn("h-1.5 w-1.5 rounded-full", on ? "bg-amber-400" : "bg-white/30")} />
           {on ? "Done" : "Waiting for the agent"}
         </p>
       )}
-    </div>
+    </button>
   );
 }
 
@@ -149,15 +176,19 @@ export function SystemMap() {
   const current = Math.max(0, Math.min(step, STEPS) - 1);
 
   return (
-    <section id="system" className="scroll-mt-8 bg-foreground text-white" aria-labelledby="system-title">
-      <div className="mx-auto max-w-[1180px] px-5 py-20 sm:px-8">
-        <p className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-white/40">System schematic</p>
-        <h2 id="system-title" className="font-display mt-3 max-w-2xl text-[32px] font-bold leading-tight sm:text-[40px]">
-          How the system fits together
+    <section
+      id="system"
+      className="scroll-mt-20 border-t border-white/[0.08] bg-[#06080f] text-white"
+      aria-labelledby="system-title"
+    >
+      <div className="mx-auto max-w-[1180px] px-5 py-20 sm:px-8 sm:py-28">
+        <p className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-sky-400">System schematic</p>
+        <h2 id="system-title" className="font-display mt-3 max-w-2xl text-[32px] font-bold leading-tight sm:text-[42px]">
+          How TinyFish, our AI, and your approval wire together
         </h2>
-        <p className="mt-3 max-w-2xl text-[16px] leading-relaxed text-white/65">
-          TinyFish gives the agent the live web. TrapKiller&rsquo;s AI decides what is a trap. You make the final
-          call.
+        <p className="mt-3 max-w-2xl text-[15.5px] leading-relaxed text-zinc-400">
+          TinyFish gives the agent the live cloud browser. TrapKiller&rsquo;s AI decides what is a trap. You make the
+          final call. Click any node to inspect its role.
         </p>
         <div className="mt-5 flex flex-wrap gap-x-5 gap-y-3 text-[12.5px] text-white/60">
           {(["TinyFish", "TrapKiller AI", "You"] as Owner[]).map((o) => (
@@ -169,19 +200,22 @@ export function SystemMap() {
         </div>
 
         <div ref={ref}>
-          {/* Desktop: the node graph */}
-          <div className="mt-10 hidden overflow-x-auto lg:block">
+          {/* Desktop: responsive node graph with zero scrolling */}
+          <div className="mt-10 hidden lg:block">
             <div
-              className="relative mx-auto rounded-2xl border border-white/10 shadow-[0_40px_80px_-40px_rgba(0,0,0,0.8)]"
+              className="relative mx-auto aspect-[1100/560] w-full max-w-[1100px] overflow-hidden rounded-2xl border border-white/10 shadow-[0_40px_80px_-40px_rgba(0,0,0,0.8)]"
               style={{
-                width: W,
-                height: H,
                 backgroundImage:
                   "linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px)",
-                backgroundSize: "112px 134px",
+                backgroundSize: "10% 24%",
               }}
             >
-              <svg className="pointer-events-none absolute inset-0" width={W} height={H} aria-hidden="true">
+              <svg
+                className="pointer-events-none absolute inset-0 h-full w-full"
+                viewBox={`0 0 ${W} ${H}`}
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
                 {INPUTS.map((_, i) => {
                   const d = wire(LEFT_X + CARD_W, COL_Y[i] + CARD_H - 22, CENTER.x, ROW_Y[i]);
                   return (
@@ -220,38 +254,58 @@ export function SystemMap() {
               </svg>
 
               {INPUTS.map((n, i) => (
-                <NodeCard key={n.title} node={n} x={LEFT_X} y={COL_Y[i]} on={step > i} />
+                <NodeCard
+                  key={n.title}
+                  node={n}
+                  x={LEFT_X}
+                  y={COL_Y[i]}
+                  on={step > i}
+                  onClick={() => setPlayed(i + 1)}
+                />
               ))}
               {OUTPUTS.map((n, i) => (
-                <NodeCard key={n.title} node={n} x={RIGHT_X} y={COL_Y[i]} on={step > 4 + i} waiting={step <= 4 + i} />
+                <NodeCard
+                  key={n.title}
+                  node={n}
+                  x={RIGHT_X}
+                  y={COL_Y[i]}
+                  on={step > 4 + i}
+                  waiting={step <= 4 + i}
+                  onClick={() => setPlayed(5 + i)}
+                />
               ))}
 
               {/* Centre: the agent, filling up as its inputs arrive */}
               <div
                 className={cn(
-                  "absolute rounded-2xl border bg-[#1a2235] p-2 transition-colors duration-500",
+                  "absolute flex flex-col justify-between rounded-2xl border bg-[#1a2235] p-2 transition-colors duration-500",
                   filled === 4 ? "border-marker/60 shadow-[0_0_40px_-12px_rgba(255,213,74,0.4)]" : "border-white/15"
                 )}
-                style={{ left: CENTER.x, top: CENTER.y, width: CENTER.w, height: 324 }}
+                style={{
+                  left: `${(CENTER.x / W) * 100}%`,
+                  top: `${(CENTER.y / H) * 100}%`,
+                  width: `${(CENTER.w / W) * 100}%`,
+                  height: `${(324 / H) * 100}%`,
+                }}
               >
-                <div className="flex items-center gap-2 px-3 pt-2">
-                  <ShieldAlert className="h-4 w-4 text-marker" aria-hidden="true" />
-                  <p className="text-[15px] font-bold">TrapKiller agent</p>
-                  <span className="font-mono text-[10.5px] text-white/45">LangGraph</span>
+                <div className="flex items-center gap-2 px-2.5 pt-1.5 xl:px-3 xl:pt-2">
+                  <ShieldAlert className="h-4 w-4 shrink-0 text-marker" aria-hidden="true" />
+                  <p className="truncate text-[13.5px] font-bold xl:text-[15px]">TrapKiller agent</p>
+                  <span className="ml-auto font-mono text-[10px] text-white/45 xl:text-[10.5px]">LangGraph</span>
                 </div>
-                <div className="mt-3 rounded-xl bg-[#0b1220]/70 py-1">
+                <div className="mt-2 grid flex-1 grid-rows-4 rounded-xl bg-[#0b1220]/70 py-1 xl:mt-3">
                   {ROWS.map((r, i) => (
-                    <div key={r} className="flex h-[58px] items-center justify-between px-5 text-[14px]">
+                    <div key={r} className="flex items-center justify-between px-4 text-[12.5px] xl:px-5 xl:text-[14px]">
                       <span className={step > i ? "text-white" : "text-white/45"}>{r}</span>
                       {step > i && (
                         <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 400, damping: 18 }}>
-                          <Check className="h-4 w-4 text-marker" strokeWidth={3} aria-hidden="true" />
+                          <Check className="h-3.5 w-3.5 text-marker xl:h-4 xl:w-4" strokeWidth={3} aria-hidden="true" />
                         </motion.span>
                       )}
                     </div>
                   ))}
                 </div>
-                <p className="mt-3 flex items-center gap-2 px-3 text-[12px] text-white/55">
+                <p className="mt-2 flex items-center gap-2 px-2.5 pb-1 text-[11px] text-white/55 xl:px-3 xl:text-[12px]">
                   <span className={cn("h-1.5 w-1.5 rounded-full", filled === 4 ? "bg-marker" : "bg-white/40")} />
                   {filled === 4 ? "All inputs ready · 4/4" : `Awaiting inputs · ${filled}/4`}
                 </p>

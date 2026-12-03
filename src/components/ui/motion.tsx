@@ -5,7 +5,7 @@
 // (set once in AppShell) and CSS fallbacks.
 
 import { useRef, useState } from "react";
-import { motion, useReducedMotion, type Variants } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useSpring, type Variants } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -88,10 +88,12 @@ export function SpotlightCard({
   children,
   className,
   as: Tag = "div",
+  glow = "rgba(79,70,229,0.09)",
 }: {
   children: React.ReactNode;
   className?: string;
   as?: "div" | "li" | "section";
+  glow?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(false);
@@ -117,8 +119,7 @@ export function SpotlightCard({
         className="pointer-events-none absolute inset-0 transition-opacity duration-500"
         style={{
           opacity: active ? 1 : 0,
-          background:
-            "radial-gradient(440px circle at var(--mx, 50%) var(--my, 50%), rgba(79,70,229,0.09), transparent 62%)",
+          background: `radial-gradient(440px circle at var(--mx, 50%) var(--my, 50%), ${glow}, transparent 62%)`,
         }}
       />
       <div className="relative h-full">{children}</div>
@@ -172,6 +173,24 @@ export function DrawLine({ className }: { className?: string }) {
       whileInView={{ scaleX: 1 }}
       viewport={{ once: true }}
       transition={{ duration: 0.9, ease: EASE }}
+    />
+  );
+}
+
+/** Fixed hairline reading/scroll indicator across the top edge. */
+export function ScrollProgress({ className }: { className?: string }) {
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 180, damping: 28, restDelta: 0.001 });
+  if (reduce) return null;
+  return (
+    <motion.div
+      aria-hidden="true"
+      style={{ scaleX }}
+      className={cn(
+        "pointer-events-none fixed left-0 right-0 top-0 z-50 h-[2px] origin-left bg-gradient-to-r from-indigo-500 via-sky-400 to-amber-400",
+        className
+      )}
     />
   );
 }
