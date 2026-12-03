@@ -225,7 +225,7 @@ export async function runToCompletion(input: StartRunInput | ResumeRunInput): Pr
       eventType: "session_started",
       message:
         browser.via === "tinyfish"
-          ? `Running on a TinyFish cloud browser (session ${browser.cloudSessionId})`
+          ? "Running on a TinyFish cloud browser"
           : "Running on the local browser",
       status: "running",
     });

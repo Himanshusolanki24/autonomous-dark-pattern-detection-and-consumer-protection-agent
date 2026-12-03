@@ -329,19 +329,22 @@ function renderRun() {
   if (!active) return;
 
   const goal = session.goal === "cancel_subscription" ? "Cancellation" : "Inspection";
+  const needsApproval = session.status === "approval_required";
+  const linked = accounts.find((account) => account.domain === domainOf(session.targetUrl));
   els.runGoal.textContent = goal;
-  els.runService.textContent = serviceNameFrom(session.targetUrl, "");
+  els.runService.textContent = linked?.serviceName || serviceNameFrom(session.targetUrl, "");
   els.runUrl.textContent = session.targetUrl || "";
   els.runStatus.textContent = String(session.status || "").replace(/_/g, " ");
   els.runStatus.dataset.status = session.status || "";
 
-  const stage = session.currentStage || "";
+  // The persisted stage is "planning" while the run is parked at the gate;
+  // the user is looking at an approval, so show that stage instead.
+  const stage = needsApproval ? "approval" : session.currentStage || "";
   const idx = STAGES.indexOf(stage);
   const pct = session.status === "completed" ? 100 : idx >= 0 ? Math.round(((idx + 1) / STAGES.length) * 100) : 6;
   els.progressBar.style.width = `${pct}%`;
   els.runStage.textContent = stage ? `Stage: ${stage.replace(/_/g, " ")}` : "Working…";
 
-  const needsApproval = session.status === "approval_required";
   els.approval.hidden = !needsApproval;
   if (needsApproval) {
     const last = events[events.length - 1];
