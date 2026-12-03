@@ -4,25 +4,21 @@
 -- Never insert fake production users.
 -- =============================================================================
 
--- Ensure the auth user exists so foreign key references in profiles/sessions succeed
-insert into auth.users (
-  id, instance_id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at
+-- Ensure the demo app user exists in public.app_users so foreign key
+-- references in profiles, sessions, tasks, detections, and events succeed.
+-- (Unusable all-zero hash/salt; demo web login uses DEMO_USER_EMAIL instead.)
+insert into public.app_users (
+  id, email, name, avatar_url, password_hash, password_salt
 )
 values (
   '00000000-0000-0000-0000-00000000d001',
-  '00000000-0000-0000-0000-000000000000',
-  'authenticated',
-  'authenticated',
   'demo@trapkiller.local',
-  '',
-  now(),
-  '{"provider":"email","providers":["email"]}',
-  '{"full_name":"Demo User"}',
-  now(),
-  now()
+  'Demo User',
+  null,
+  repeat('0', 128),
+  repeat('0', 32)
 )
-on conflict (id) do nothing;
+on conflict do nothing;
 
 insert into public.profiles (id, full_name, avatar_url, email)
 values

@@ -117,8 +117,12 @@ alter table public.idempotency_keys
 
 -- -----------------------------------------------------------------------------
 -- Create the profile row for custom-auth users (replaces the auth.users trigger
--- from 004_functions_triggers.sql, which no longer fires).
+-- from 004_functions_triggers.sql, which would fail profiles_id_fkey if left on
+-- auth.users because profiles now references app_users).
 -- -----------------------------------------------------------------------------
+drop trigger if exists on_auth_user_created on auth.users;
+drop function if exists public.handle_new_user();
+
 create or replace function public.handle_new_app_user()
 returns trigger
 language plpgsql
