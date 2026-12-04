@@ -75,14 +75,14 @@ export default function SignInPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10">
+    <div className="app-dark relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4 py-10 text-foreground">
       <div aria-hidden="true" className="lab-grid-faint absolute inset-0 [mask-image:radial-gradient(55%_55%_at_50%_45%,black,transparent)]" />
       <div aria-hidden="true" className="absolute -left-24 top-1/4 h-72 w-72 rounded-full bg-brand/10 blur-3xl" />
-      <div aria-hidden="true" className="absolute -right-24 bottom-1/4 h-72 w-72 rounded-full bg-marker/20 blur-3xl" />
+      <div aria-hidden="true" className="absolute -right-24 bottom-1/4 h-72 w-72 rounded-full bg-white/[0.035] blur-3xl" />
 
       <div className="relative w-full max-w-md">
         <Link href="/" className="mx-auto flex w-fit items-center gap-2.5 focus-visible:outline-none">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 text-white shadow-[0_8px_18px_-8px_rgba(79,70,229,0.8)]">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand text-[#111214] shadow-[0_8px_22px_-10px_rgba(255,213,74,0.6)]">
             <Shield className="h-4.5 w-4.5" strokeWidth={2.5} aria-hidden="true" />
           </span>
           <span>

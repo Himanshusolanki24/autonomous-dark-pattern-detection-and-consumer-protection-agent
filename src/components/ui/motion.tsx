@@ -58,13 +58,13 @@ export function Stagger({
   once?: boolean;
 }) {
   const reduce = useReducedMotion();
-  if (reduce) return <div className={className}>{children}</div>;
   return (
     <motion.div
       className={className}
       variants={container}
-      initial="hidden"
-      whileInView="show"
+      initial={reduce ? false : "hidden"}
+      animate={reduce ? "show" : undefined}
+      whileInView={reduce ? undefined : "show"}
       viewport={{ once, amount: 0.2 }}
     >
       {children}
@@ -188,7 +188,7 @@ export function ScrollProgress({ className }: { className?: string }) {
       aria-hidden="true"
       style={{ scaleX }}
       className={cn(
-        "pointer-events-none fixed left-0 right-0 top-0 z-50 h-[2px] origin-left bg-gradient-to-r from-indigo-500 via-sky-400 to-amber-400",
+        "pointer-events-none fixed left-0 right-0 top-0 z-50 h-[2px] origin-left bg-gradient-to-r from-marker/80 via-marker to-marker/60",
         className
       )}
     />

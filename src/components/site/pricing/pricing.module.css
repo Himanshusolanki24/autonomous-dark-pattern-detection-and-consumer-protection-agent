@@ -1,0 +1,401 @@
+/* Pricing page — public plans, cost math, feature comparison, FAQ. */
+
+.plans {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+
+.plan {
+  display: flex;
+  flex-direction: column;
+  min-height: 420px;
+  padding: 24px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.012);
+}
+
+.planHot {
+  position: relative;
+  background: rgba(255, 213, 74, 0.035);
+}
+
+.planHot::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 213, 74, 0.7), transparent);
+}
+
+.planTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.planName {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.planBadge {
+  padding: 2px 6px;
+  border: 1px solid rgba(255, 213, 74, 0.24);
+  border-radius: 999px;
+  color: var(--amber);
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 7px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.planPrice {
+  margin-top: 20px;
+  color: var(--ink);
+  font-size: 38px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.planPer {
+  margin-left: 4px;
+  color: var(--faint);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.planDesc {
+  min-height: 50px;
+  margin-top: 10px;
+  color: var(--dim);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.planList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.planItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.planItem svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--amber);
+}
+
+.planCta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  margin-top: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: rgba(247, 248, 248, 0.78);
+  font-size: 11px;
+  font-weight: 500;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.planCta:hover {
+  border-color: rgba(255, 255, 255, 0.26);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.planCtaPrimary {
+  border-color: transparent;
+  background: #e7e7e8;
+  color: #08090a;
+  font-weight: 600;
+}
+
+.planCtaPrimary:hover {
+  background: #ffffff;
+}
+
+.planNote {
+  margin-top: 14px;
+  color: var(--faint);
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 8px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* ── Cost math ────────────────────────────────────────────────────────────── */
+
+.math {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 12px;
+}
+
+.mathCopy {
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.012);
+}
+
+.mathCopy h3 {
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.mathCopy p {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.mathCopy b {
+  color: var(--amber);
+  font-weight: 500;
+}
+
+.mathBars {
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #0a0b0d;
+}
+
+.barRow {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr) 88px;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.barRow:last-child {
+  border-bottom: 0;
+}
+
+.barLabel {
+  color: var(--dim);
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+
+.barTrack {
+  display: block;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+}
+
+.barFill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--dim);
+}
+
+.barFillAmber {
+  background: var(--amber);
+}
+
+.barFillRed {
+  background: rgba(240, 138, 138, 0.75);
+}
+
+.barValue {
+  color: var(--muted);
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.barValueAmber {
+  color: var(--amber);
+}
+
+.barValueRed {
+  color: var(--red);
+}
+
+.mathFoot {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--faint);
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 8px;
+  line-height: 1.6;
+}
+
+/* ── Comparison table ─────────────────────────────────────────────────────── */
+
+.compareWrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.compare {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+}
+
+.compare th {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--faint);
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 7.5px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.compare th:not(:first-child) {
+  text-align: center;
+}
+
+.compare td {
+  padding: 11px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  color: var(--dim);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.compare tr:last-child td {
+  border-bottom: 0;
+}
+
+.compare td:first-child {
+  color: rgba(247, 248, 248, 0.8);
+}
+
+.compare td:not(:first-child) {
+  text-align: center;
+}
+
+.compare .yes {
+  color: var(--green);
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 8px;
+  text-transform: uppercase;
+}
+
+.compare .no {
+  color: var(--faint);
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 8px;
+  text-transform: uppercase;
+}
+
+/* ── FAQ ──────────────────────────────────────────────────────────────────── */
+
+.faq {
+  border-top: 1px solid var(--line);
+}
+
+.faqItem {
+  border-bottom: 1px solid var(--line);
+}
+
+.faqSummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 18px 0;
+  color: rgba(247, 248, 248, 0.84);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+
+.faqSummary::-webkit-details-marker {
+  display: none;
+}
+
+.faqPlus {
+  flex-shrink: 0;
+  color: var(--faint);
+  transition: transform 220ms ease, color 220ms ease;
+}
+
+.faqItem[open] .faqPlus {
+  color: var(--amber);
+  transform: rotate(45deg);
+}
+
+.faqAnswer {
+  max-width: 720px;
+  padding: 0 0 18px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+/* ── Responsive ───────────────────────────────────────────────────────────── */
+
+@media (max-width: 1024px) {
+  .plans {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .plan {
+    min-height: 380px;
+  }
+
+  .math {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .plans {
+    grid-template-columns: 1fr;
+  }
+
+  .plan {
+    min-height: 0;
+  }
+
+  .planList {
+    margin-bottom: 20px;
+  }
+
+  .barRow {
+    grid-template-columns: 104px minmax(0, 1fr) 74px;
+    gap: 8px;
+  }
+}

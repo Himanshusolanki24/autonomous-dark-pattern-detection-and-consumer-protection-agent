@@ -75,7 +75,7 @@ export function ApprovalModal() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/35 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-labelledby="approval-title"
@@ -93,7 +93,7 @@ export function ApprovalModal() {
 
             {/* Header */}
             <div className="flex items-start gap-4 border-b border-border bg-zinc-50/70 px-6 py-5">
-              <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-foreground shadow-[0_10px_20px_-12px_rgba(11,18,32,0.8)]">
+              <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#15161a] shadow-[0_10px_20px_-12px_rgba(0,0,0,0.9)]">
                 <UserCheck className="h-5 w-5 text-marker" aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1">
@@ -166,7 +166,7 @@ export function ApprovalModal() {
                   {loading === "approve" ? (
                     <span className="flex items-center gap-2">
                       <span
-                        className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/30 border-t-white"
+                        className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-background/30 border-t-background"
                         aria-hidden="true"
                       />
                       Approving…

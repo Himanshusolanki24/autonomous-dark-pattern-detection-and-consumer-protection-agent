@@ -68,7 +68,7 @@ export function EvidenceDrawer({ isOpen, onClose, pattern, onViewEvidence }: Evi
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
             onClick={onClose}
-            className="fixed inset-0 z-40 bg-foreground/30 backdrop-blur-sm"
+            className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm"
             aria-hidden="true"
           />
           <motion.div

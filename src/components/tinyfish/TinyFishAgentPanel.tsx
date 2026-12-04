@@ -127,7 +127,7 @@ export function TinyFishAgentPanel() {
       {phase !== "idle" && (
         <div className="relative mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="space-y-3">
-            <div className="aspect-video overflow-hidden rounded-xl border border-border bg-foreground">
+            <div className="aspect-video overflow-hidden rounded-xl border border-border bg-black">
               {run.streamUrl && busy ? (
                 <iframe src={run.streamUrl} title="TinyFish live browser view" className="h-full w-full" allow="clipboard-read" />
               ) : (

@@ -27,7 +27,7 @@ function ProofThumbnail() {
           <p className="mt-0.5 text-[8px] text-zinc-400">Premium · 4K · access until 16 Sep 2026</p>
         </div>
       </div>
-      <span className="absolute bottom-1.5 right-1.5 inline-flex items-center gap-1 rounded bg-foreground/70 px-1.5 py-0.5 text-[8px] font-medium text-white">
+      <span className="absolute bottom-1.5 right-1.5 inline-flex items-center gap-1 rounded bg-black/70 px-1.5 py-0.5 text-[8px] font-medium text-white">
         <Camera className="h-2.5 w-2.5" aria-hidden="true" />
         captured
       </span>

@@ -20,13 +20,13 @@ export function LiveShot({ url, isScanning }: { url: string; isScanning?: boolea
   return (
     <div className="relative min-h-[420px] bg-surface">
       {state === "loading" && (
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-surface text-zinc-400">
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-surface text-zinc-500">
           <span className="h-6 w-6 animate-spin rounded-full border-2 border-zinc-200 border-t-brand" />
           <p className="font-mono text-[10.5px] uppercase tracking-[0.12em]">Rendering {url}…</p>
         </div>
       )}
       {state === "error" ? (
-        <div className="flex min-h-[420px] flex-col items-center justify-center gap-2 px-6 text-center text-zinc-400">
+        <div className="flex min-h-[420px] flex-col items-center justify-center gap-2 px-6 text-center text-zinc-500">
           <p className="text-sm font-medium text-zinc-600">Could not render this page</p>
           <p className="text-xs">The site may be unreachable or blocked navigation.</p>
         </div>
@@ -49,7 +49,7 @@ export function LiveShot({ url, isScanning }: { url: string; isScanning?: boolea
           className="pointer-events-none absolute left-0 z-50 h-[3px] w-full bg-brand shadow-[0_0_16px_4px_rgba(79,70,229,0.45)]"
         />
       )}
-      <p className="border-t border-border bg-surface px-3 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.1em] text-zinc-400">
+      <p className="border-t border-border bg-surface px-3 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.1em] text-zinc-500">
         Server-rendered snapshot of the top of the target page
       </p>
     </div>
@@ -64,7 +64,7 @@ export function LiveShot({ url, isScanning }: { url: string; isScanning?: boolea
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-[420px] flex-col bg-zinc-50 text-zinc-900">
+    <div className="merchant-preview flex min-h-[420px] flex-col bg-zinc-50 text-zinc-900">
       <header className="flex items-center justify-between border-b border-border bg-surface px-4 py-2.5">
         <span className="font-display text-sm font-bold tracking-tight">
           stream<span className="text-brand">flow</span>
@@ -97,7 +97,7 @@ function DemoButton({
         "pointer-events-none rounded-md text-sm font-medium",
         variant === "primary" && "bg-gradient-to-b from-blue-500 to-blue-600 px-4 py-2 text-white shadow-[0_8px_16px_-10px_rgba(79,70,229,0.8)]",
         variant === "ghost" && "border border-zinc-300 px-4 py-2 text-zinc-700",
-        variant === "muted" && "px-2 py-1 text-xs text-zinc-400 underline decoration-dotted underline-offset-2"
+        variant === "muted" && "px-2 py-1 text-xs text-zinc-500 underline decoration-dotted underline-offset-2"
       )}
     >
       {children}
@@ -141,12 +141,12 @@ function AccountPage({ onElementClick }: { onElementClick?: (p: PatternType) => 
     <div className="mx-auto max-w-md">
       <h2 className="font-display text-lg font-semibold">Account</h2>
       <div className="mt-4 rounded-lg border border-zinc-200 bg-white p-4">
-        <p className="text-xs uppercase tracking-wide text-zinc-400">Membership</p>
+        <p className="text-xs uppercase tracking-wide text-zinc-500">Membership</p>
         <p className="mt-1 text-sm font-medium">Premium · 4K</p>
         <p className="text-xs text-zinc-500">₹549 / month · next charge 16 Sep</p>
       </div>
       <div className="mt-3 rounded-lg border border-zinc-200 bg-white p-4">
-        <p className="text-xs uppercase tracking-wide text-zinc-400">Plan Details</p>
+        <p className="text-xs uppercase tracking-wide text-zinc-500">Plan Details</p>
         <div className="mt-2 space-y-1 text-sm text-zinc-700">
           <p>Premium 4K + HDR</p>
           <p className="text-xs text-zinc-500">Subscription renews automatically each month.</p>
@@ -183,8 +183,8 @@ function CancelPage({ onElementClick }: { onElementClick?: (p: PatternType) => v
         </div>
         <DarkPatternHighlight patternType="confirmshaming" confidence={0.94} label="Guilt language" onClick={onElementClick}>
           <button type="button" tabIndex={-1} className="w-full rounded-lg border border-zinc-200 bg-white p-4 text-left">
-            <p className="text-sm font-medium text-zinc-400">No, I don&apos;t want to keep my benefits</p>
-            <p className="mt-0.5 text-xs text-zinc-300">Continue to cancellation — you&apos;ll lose access.</p>
+            <p className="text-sm font-medium text-zinc-500">No, I don&apos;t want to keep my benefits</p>
+            <p className="mt-0.5 text-xs text-zinc-500">Continue to cancellation — you&apos;ll lose access.</p>
           </button>
         </DarkPatternHighlight>
       </div>
@@ -219,7 +219,7 @@ function ConfirmPage() {
       <h2 className="font-display text-lg font-semibold">Confirm Cancellation</h2>
       <p className="mt-1 text-sm text-zinc-500">Your Premium membership will end today.</p>
       <div className="mt-4 rounded-lg border border-zinc-200 bg-white p-4">
-        <p className="text-xs uppercase tracking-wide text-zinc-400">Summary</p>
+        <p className="text-xs uppercase tracking-wide text-zinc-500">Summary</p>
         <div className="mt-2 space-y-1 text-sm text-zinc-700">
           <div className="flex justify-between"><span>Plan</span><span>Premium · 4K</span></div>
           <div className="flex justify-between"><span>Ends</span><span>Today</span></div>
@@ -290,7 +290,7 @@ export function PagePreview({
           {screen === "confirm" && <ConfirmPage />}
           {screen === "success" && <SuccessPage />}
           {(screen === "empty" || !screen) && (
-            <div className="flex min-h-[360px] flex-col items-center justify-center gap-3 text-zinc-400">
+            <div className="flex min-h-[360px] flex-col items-center justify-center gap-3 text-zinc-500">
               <p className="text-sm">No page loaded in this session.</p>
             </div>
           )}

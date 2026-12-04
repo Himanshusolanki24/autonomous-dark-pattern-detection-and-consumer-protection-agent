@@ -384,7 +384,7 @@ function Scanner() {
                       <span
                         className={cn(
                           "flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-[10px] font-semibold",
-                          i < step ? "bg-foreground text-white" : i === step ? "bg-marker text-foreground" : "bg-zinc-100 text-zinc-500"
+                          i < step ? "bg-foreground text-background" : i === step ? "bg-marker text-[#0b0b0c]" : "bg-zinc-100 text-zinc-500"
                         )}
                       >
                         {i + 1}
@@ -439,7 +439,7 @@ function Scanner() {
                           ))}
                         </ul>
                       </div>
-                      <div className="relative mt-4 overflow-hidden rounded-2xl bg-foreground p-5 text-white">
+                      <div className="relative mt-4 overflow-hidden rounded-2xl border border-white/10 bg-[#0b0c0e] p-5 text-white">
                         <div aria-hidden="true" className="lab-grid-dark absolute inset-0 opacity-50" />
                         <div className="relative">
                           <p className="font-display text-[16px] font-semibold">Want out of this subscription?</p>

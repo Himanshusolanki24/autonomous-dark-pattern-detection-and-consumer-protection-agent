@@ -65,9 +65,9 @@ export function Sidebar({ onSearch }: { onSearch: () => void }) {
         className="flex items-center gap-2.5 px-5 pb-5 pt-6 focus-visible:outline-none"
         aria-label="TrapKiller home"
       >
-        <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 text-white shadow-[0_8px_18px_-8px_rgba(79,70,229,0.8)]">
+        <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-marker text-[#0b0b0c] shadow-[0_8px_18px_-10px_rgba(255,213,74,0.55)]">
           <Shield className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
-          <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full border-2 border-white bg-marker" />
+          <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full border-2 border-[#0b0b0c] bg-white" />
         </span>
         <span className="min-w-0">
           <span className="font-display block text-[17px] font-bold leading-none tracking-tight">TrapKiller</span>
@@ -143,20 +143,20 @@ export function Sidebar({ onSearch }: { onSearch: () => void }) {
           {s.label}
         </p>
         <p className="mt-0.5 pl-3.5 text-[11px] leading-snug text-zinc-500">{s.hint}</p>
-        <div className="mt-3 flex items-center justify-between border-t border-black/5 pt-2.5">
+        <div className="mt-3 space-y-1.5 border-t border-white/10 pt-2.5">
           <Link
             href="/demo"
-            className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-blue-700 hover:underline focus-visible:outline-none"
+            className="flex w-fit items-center gap-1.5 whitespace-nowrap text-[11.5px] font-semibold text-blue-700 hover:underline focus-visible:outline-none"
           >
             <Play className="h-3 w-3" aria-hidden="true" />
             Watch a demo
           </Link>
           <Link
             href="/connections"
-            className="inline-flex items-center gap-0.5 font-mono text-[9.5px] uppercase tracking-wider text-zinc-500 hover:text-foreground"
+            className="flex min-w-0 items-center justify-between gap-2 font-mono text-[9.5px] uppercase tracking-wider text-zinc-500 hover:text-foreground"
           >
-            {me?.email ?? "Account"}
-            <ArrowUpRight className="h-2.5 w-2.5" aria-hidden="true" />
+            <span className="min-w-0 truncate">{me?.email ?? "Account"}</span>
+            <ArrowUpRight className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
           </Link>
         </div>
       </div>

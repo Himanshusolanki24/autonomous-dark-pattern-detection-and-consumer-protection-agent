@@ -37,7 +37,7 @@ export function MobileNav({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 z-40 bg-foreground/30 backdrop-blur-sm md:hidden"
+            className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm md:hidden"
             aria-hidden="true"
           />
           <motion.aside
@@ -50,7 +50,7 @@ export function MobileNav({
           >
             <div className="flex h-[58px] items-center justify-between border-b border-border px-4">
               <Link href="/" onClick={onClose} className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 text-white">
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-marker text-[#0b0b0c]">
                   <Shield className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
                 </span>
                 <span>

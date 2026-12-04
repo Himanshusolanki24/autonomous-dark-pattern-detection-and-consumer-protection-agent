@@ -1,0 +1,482 @@
+/* Security page — trust boundary, permission matrix, data lifecycle, failures. */
+
+.boundary {
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: #0a0b0d;
+  box-shadow: 0 60px 120px -70px rgba(0, 0, 0, 0.95);
+}
+
+.boundaryBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.boundaryBar p {
+  color: var(--faint);
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.boundaryBar span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--green);
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 7.5px;
+  text-transform: uppercase;
+}
+
+.boundaryGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  padding: 14px;
+}
+
+.zone {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.012);
+}
+
+.zoneAgent {
+  border-color: rgba(255, 213, 74, 0.25);
+  background: rgba(255, 213, 74, 0.035);
+}
+
+.zoneIcon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--dim);
+}
+
+.zoneAgent .zoneIcon {
+  border-color: rgba(255, 213, 74, 0.28);
+  background: rgba(255, 213, 74, 0.08);
+  color: var(--amber);
+}
+
+.zoneTitle {
+  margin-top: 10px;
+  color: rgba(247, 248, 248, 0.84);
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+.zoneCopy {
+  margin-top: 4px;
+  color: var(--faint);
+  font-size: 8.5px;
+  line-height: 1.5;
+}
+
+.zoneList {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zoneList li {
+  padding: 4px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  color: var(--dim);
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 7px;
+  line-height: 1.4;
+}
+
+.boundaryFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+  color: var(--faint);
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 7.5px;
+}
+
+.boundaryFoot b {
+  color: var(--amber);
+  font-weight: 500;
+}
+
+/* ── Guardrails ───────────────────────────────────────────────────────────── */
+
+.guardrails {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+
+.guardrail {
+  padding: 22px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.012);
+}
+
+.guardrailIcon {
+  color: var(--amber);
+}
+
+.guardrailTitle {
+  margin-top: 12px;
+  color: rgba(247, 248, 248, 0.86);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.guardrailCopy {
+  margin-top: 6px;
+  color: var(--dim);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+/* ── Permission matrix ────────────────────────────────────────────────────── */
+
+.matrixWrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.matrix {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+}
+
+.matrix th {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--faint);
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 7.5px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.matrix td {
+  padding: 11px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  color: var(--dim);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.matrix tr:last-child td {
+  border-bottom: 0;
+}
+
+.matrix td:first-child {
+  color: rgba(247, 248, 248, 0.8);
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9px;
+}
+
+.matrix .yes {
+  color: var(--green);
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 8px;
+  text-transform: uppercase;
+}
+
+.matrix .no {
+  color: var(--red);
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 8px;
+  text-transform: uppercase;
+}
+
+.matrix .gate {
+  color: var(--amber);
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 8px;
+  text-transform: uppercase;
+}
+
+.matrixNote {
+  margin-top: 12px;
+  color: var(--faint);
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 8px;
+  line-height: 1.6;
+}
+
+/* ── Lifecycle ────────────────────────────────────────────────────────────── */
+
+.lifecycle {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+
+.lifeNode {
+  position: relative;
+  min-height: 168px;
+  padding: 20px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.012);
+}
+
+.lifeNode::after {
+  content: "→";
+  position: absolute;
+  right: -8px;
+  top: 28px;
+  z-index: 2;
+  padding: 2px;
+  background: var(--bg);
+  color: var(--faint);
+  font-size: 11px;
+}
+
+.lifeNode:last-child::after {
+  display: none;
+}
+
+.lifeNum {
+  color: var(--faint);
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+}
+
+.lifeTitle {
+  margin-top: 16px;
+  color: rgba(247, 248, 248, 0.86);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.lifeCopy {
+  margin-top: 6px;
+  color: var(--dim);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.lifeMeta {
+  position: absolute;
+  left: 20px;
+  bottom: 18px;
+  color: var(--faint);
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 7.5px;
+}
+
+.lifeNodeAmber {
+  background: rgba(255, 213, 74, 0.035);
+}
+
+.lifeNodeAmber .lifeNum,
+.lifeNodeAmber .lifeMeta {
+  color: var(--amber);
+}
+
+.lifeNodeGreen {
+  background: rgba(142, 224, 173, 0.03);
+}
+
+.lifeNodeGreen .lifeNum,
+.lifeNodeGreen .lifeMeta {
+  color: var(--green);
+}
+
+/* ── Failure modes ────────────────────────────────────────────────────────── */
+
+.failures {
+  border-top: 1px solid var(--line);
+}
+
+.failure {
+  border-bottom: 1px solid var(--line);
+}
+
+.failure summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.failure summary::-webkit-details-marker {
+  display: none;
+}
+
+.failureNum {
+  flex-shrink: 0;
+  color: var(--faint);
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 8px;
+}
+
+.failureTitle {
+  color: rgba(247, 248, 248, 0.84);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.failureTag {
+  margin-left: auto;
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--faint);
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 7px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.failureBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  padding: 0 0 20px 30px;
+}
+
+.failureBody p {
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+
+.failureBody b {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--faint);
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 7.5px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ── Responsive ───────────────────────────────────────────────────────────── */
+
+@media (max-width: 1024px) {
+  .guardrails {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lifecycle {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lifeNode::after {
+    display: none;
+  }
+
+  .failureBody {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .boundaryGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .guardrails,
+  .lifecycle {
+    grid-template-columns: 1fr;
+  }
+
+  .lifeNode {
+    min-height: 0;
+    padding-bottom: 44px;
+  }
+
+  .failureTag {
+    display: none;
+  }
+
+  .failureBody {
+    padding-left: 0;
+  }
+
+  .matrixWrap {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .matrix {
+    display: block;
+    min-width: 0;
+  }
+
+  .matrix thead {
+    display: none;
+  }
+
+  .matrix tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .matrix tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.012);
+  }
+
+  .matrix td {
+    padding: 0;
+    border: 0;
+  }
+
+  .matrix td:first-child {
+    grid-column: 1 / -1;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .matrix td:not(:first-child) {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .matrix td:not(:first-child)::before {
+    content: attr(data-label);
+    color: var(--faint);
+    font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 7px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+}

@@ -26,7 +26,7 @@ export function Marker({
     <span className={cn("relative inline-block", className)}>
       <motion.span
         aria-hidden="true"
-        className="absolute -inset-x-1 bottom-[0.02em] top-[0.4em] origin-left -rotate-[0.8deg] rounded-[4px] bg-gradient-to-r from-marker/90 via-marker to-marker/70"
+        className="absolute -inset-x-1 bottom-[-0.02em] h-[0.22em] origin-left -rotate-[0.8deg] rounded-[3px] bg-gradient-to-r from-marker/90 via-marker to-marker/70"
         initial={reduce ? false : { scaleX: 0 }}
         whileInView={{ scaleX: 1 }}
         viewport={{ once: true, amount: 0.8 }}

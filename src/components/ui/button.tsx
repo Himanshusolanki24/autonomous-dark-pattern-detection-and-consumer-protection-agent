@@ -10,16 +10,15 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default:
-          "bg-gradient-to-b from-blue-500 to-blue-600 text-white shadow-[0_1px_0_rgba(255,255,255,0.18)_inset,0_8px_20px_-10px_rgba(79,70,229,0.7)] hover:from-blue-500 hover:to-blue-700 hover:shadow-[0_1px_0_rgba(255,255,255,0.18)_inset,0_12px_26px_-10px_rgba(79,70,229,0.8)]",
-        destructive: "bg-red-600 text-white shadow-sm hover:bg-red-700",
+        default: "bg-foreground text-background shadow-sm hover:bg-foreground/90",
+        destructive: "bg-[#b4232a] text-white shadow-sm hover:bg-[#9a1d24]",
         outline:
           "border border-border-strong bg-surface text-foreground shadow-[0_1px_2px_rgba(16,24,40,0.04)] hover:border-zinc-400 hover:bg-zinc-50",
         ghost: "text-foreground hover:bg-zinc-100",
         secondary: "bg-zinc-100 text-foreground hover:bg-zinc-200",
-        success: "bg-emerald-600 text-white shadow-sm hover:bg-emerald-700",
+        success: "bg-[#0b7a5c] text-white shadow-sm hover:bg-[#096a50]",
         soft: "bg-brand-soft text-blue-700 hover:bg-blue-100",
-        marker: "bg-marker text-foreground shadow-[0_1px_0_rgba(255,255,255,0.4)_inset] hover:bg-[#ffcf2e]",
+        marker: "bg-marker text-[#0b0b0c] shadow-[0_1px_0_rgba(255,255,255,0.4)_inset] hover:bg-[#ffcf2e]",
       },
       size: {
         default: "h-10 px-4",

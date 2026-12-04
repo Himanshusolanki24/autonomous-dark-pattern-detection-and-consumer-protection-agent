@@ -259,7 +259,7 @@ export default function TasksPage() {
 
       {isDemoData && (
         <div className="flex items-center gap-3 rounded-xl border border-blue-200 bg-brand-soft px-4 py-3">
-          <Loader2 className="h-4 w-4 shrink-0 text-blue-500" aria-hidden="true" />
+          <Loader2 className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
           <p className="text-[12px] text-blue-700">
             Showing demo data. Start the backend on port 3001 for live task data.
           </p>

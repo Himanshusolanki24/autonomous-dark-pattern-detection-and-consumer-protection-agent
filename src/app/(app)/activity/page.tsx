@@ -199,7 +199,7 @@ export default function ActivityPage() {
           <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
           Filters
           {activeFilters > 0 && (
-            <span className="flex h-4 w-4 items-center justify-center rounded-full bg-brand text-[9px] font-bold text-white">
+            <span className="flex h-4 w-4 items-center justify-center rounded-full bg-brand text-[9px] font-bold text-[#0b0b0c]">
               {activeFilters}
             </span>
           )}

@@ -175,11 +175,11 @@ export function agentTone(agent: AgentId): {
 } {
   switch (agent) {
     case "perception":
-      return { color: "text-sky-700", dot: "bg-sky-500" };
+      return { color: "text-zinc-500", dot: "bg-zinc-400" };
     case "detection":
       return { color: "text-amber-700", dot: "bg-amber-500" };
     case "planning":
-      return { color: "text-indigo-700", dot: "bg-indigo-500" };
+      return { color: "text-zinc-400", dot: "bg-zinc-500" };
     case "action":
       return { color: "text-blue-700", dot: "bg-blue-500" };
     case "verification":

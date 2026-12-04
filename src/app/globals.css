@@ -6,7 +6,7 @@
    signal colour, and an amber marker reserved for evidence.
    ───────────────────────────────────────────────────────────── */
 
-@theme inline {
+@theme {
   /* Paper and ink */
   --color-background: #f5f6f8;
   --color-surface: #ffffff;
@@ -113,6 +113,238 @@ body {
     radial-gradient(700px 420px at 50% 110%, rgba(255, 213, 74, 0.05), transparent 60%);
   background-attachment: fixed;
   color: var(--foreground);
+}
+
+/* ── Signed-in app theme ─────────────────────────────────
+   The marketing site and the app share one token set. The app is
+   always dark, so its overrides live behind an `.app-dark` shell.
+   Using :has() on the root lets Radix portals — dialogs, menus,
+   tooltips — inherit the same palette even though they mount on
+   <body>. Nested merchant previews opt back into the light set.
+   ───────────────────────────────────────────────────────── */
+
+:root:has(.app-dark) {
+  --background: #08090a;
+  --foreground: #f7f8f8;
+  color-scheme: dark;
+
+  --color-background: #08090a;
+  --color-surface: #0d0e10;
+  --color-surface-raised: #121316;
+  --color-foreground: #f7f8f8;
+  --color-muted: #17181b;
+  --color-muted-foreground: #8a8f98;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-border-strong: rgba(255, 255, 255, 0.16);
+
+  --color-brand: #ffd54a;
+  --color-brand-soft: rgba(255, 213, 74, 0.1);
+  --color-brand-muted: rgba(255, 213, 74, 0.18);
+
+  --color-marker: #ffd54a;
+  --color-marker-soft: rgba(255, 213, 74, 0.12);
+
+  --color-signal: #f2b53c;
+  --color-signal-soft: rgba(242, 181, 60, 0.12);
+
+  --color-danger: #f08a8a;
+  --color-danger-soft: rgba(240, 138, 138, 0.1);
+  --color-warning: #e8bd58;
+  --color-warning-soft: rgba(232, 189, 88, 0.12);
+  --color-success: #8ee0ad;
+  --color-success-soft: rgba(142, 224, 173, 0.1);
+
+  /* Inverted neutral scale: light surfaces become dark, dark ink
+     becomes light. Every existing zinc utility follows. */
+  --color-zinc-50: #101113;
+  --color-zinc-100: #16171a;
+  --color-zinc-200: #1f2125;
+  --color-zinc-300: #2c2e33;
+  --color-zinc-400: #6e727a;
+  --color-zinc-500: #8a8f98;
+  --color-zinc-600: #b6bac1;
+  --color-zinc-700: #d2d5da;
+  --color-zinc-800: #e8eaed;
+  --color-zinc-900: #f7f8f8;
+  --color-zinc-950: #ffffff;
+
+  /* The old indigo signal becomes the single amber accent. */
+  --color-blue-50: rgba(255, 213, 74, 0.06);
+  --color-blue-100: rgba(255, 213, 74, 0.14);
+  --color-blue-200: rgba(255, 213, 74, 0.24);
+  --color-blue-300: #e8c96a;
+  --color-blue-400: #ffd54a;
+  --color-blue-500: #ffd54a;
+  --color-blue-600: #f2b53c;
+  --color-blue-700: #ffd54a;
+  --color-blue-800: #ffe38a;
+  --color-blue-900: #fff0bf;
+
+  /* Status scales flip lightness so tinted chips keep contrast. */
+  --color-amber-50: #1b1608;
+  --color-amber-100: #241d09;
+  --color-amber-200: #3d3010;
+  --color-amber-300: #6b541c;
+  --color-amber-400: #a17d28;
+  --color-amber-500: #d6a53a;
+  --color-amber-600: #e8bd58;
+  --color-amber-700: #f2d27e;
+  --color-amber-800: #f8e3a9;
+  --color-amber-900: #fcf0cd;
+
+  --color-emerald-50: #0d1b15;
+  --color-emerald-100: #10241b;
+  --color-emerald-200: #173a2b;
+  --color-emerald-300: #2f6b52;
+  --color-emerald-400: #4c9a75;
+  --color-emerald-500: #5fbe93;
+  --color-emerald-600: #7ed6aa;
+  --color-emerald-700: #a3e6c3;
+  --color-emerald-800: #c4f2da;
+  --color-emerald-900: #e0f9ec;
+
+  --color-red-50: #1c0f10;
+  --color-red-100: #261214;
+  --color-red-200: #3d1a1d;
+  --color-red-300: #6b2b2f;
+  --color-red-400: #a14248;
+  --color-red-500: #d95c63;
+  --color-red-600: #e88489;
+  --color-red-700: #f0a6aa;
+  --color-red-800: #f6c6c8;
+  --color-red-900: #fbe1e2;
+
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03), 0 18px 40px -28px rgba(0, 0, 0, 0.9);
+  --shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.04), 0 28px 60px -30px rgba(0, 0, 0, 0.95);
+  --shadow-glow: 0 0 0 1px rgba(255, 213, 74, 0.1), 0 18px 50px -20px rgba(255, 213, 74, 0.18);
+}
+
+:root:has(.app-dark) body {
+  background-image:
+    radial-gradient(1100px 540px at 8% -8%, rgba(255, 213, 74, 0.035), transparent 62%),
+    radial-gradient(900px 460px at 96% -4%, rgba(255, 255, 255, 0.02), transparent 58%);
+}
+
+:root:has(.app-dark) ::selection {
+  background: #ffd54a;
+  color: #08090a;
+}
+
+:root:has(.app-dark) * {
+  scrollbar-color: #2a2c31 transparent;
+}
+:root:has(.app-dark) *::-webkit-scrollbar-thumb {
+  background: #2a2c31;
+}
+:root:has(.app-dark) *::-webkit-scrollbar-thumb:hover {
+  background: #3a3d43;
+}
+
+.app-dark .glass {
+  background: rgba(10, 11, 12, 0.72);
+}
+
+.app-dark .panel-raised {
+  background: linear-gradient(180deg, #121316 0%, #0d0e10 100%);
+}
+
+.app-dark .lab-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+}
+.app-dark .lab-grid-faint {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+}
+
+/* A merchant page is content under inspection, not app chrome.
+   Restore the light system inside this scope so screenshots and
+   simulated cancellation flows still read like real websites. */
+:root:has(.app-dark) .merchant-preview {
+  color-scheme: light;
+
+  --color-background: #f5f6f8;
+  --color-surface: #ffffff;
+  --color-surface-raised: #fbfbfd;
+  --color-foreground: #0b1220;
+  --color-muted: #eef0f5;
+  --color-muted-foreground: #667085;
+  --color-border: #e5e8ef;
+  --color-border-strong: #cfd5e0;
+
+  --color-brand: #4f46e5;
+  --color-brand-soft: #eef0ff;
+  --color-brand-muted: #e0e4ff;
+
+  --color-marker: #ffd54a;
+  --color-marker-soft: #fff7d6;
+
+  --color-signal: #0ea5e9;
+  --color-signal-soft: #e8f7fe;
+
+  --color-danger: #dc3d43;
+  --color-danger-soft: #fdf0f1;
+  --color-warning: #d97706;
+  --color-warning-soft: #fdf5e7;
+  --color-success: #0f9d76;
+  --color-success-soft: #e9f9f2;
+
+  --color-zinc-50: #f8f9fb;
+  --color-zinc-100: #eef0f5;
+  --color-zinc-200: #e3e6ee;
+  --color-zinc-300: #cfd5e0;
+  --color-zinc-400: #98a2b3;
+  --color-zinc-500: #667085;
+  --color-zinc-600: #4b5565;
+  --color-zinc-700: #344054;
+  --color-zinc-800: #1d2939;
+  --color-zinc-900: #101828;
+  --color-zinc-950: #080d18;
+
+  --color-blue-50: #eef0ff;
+  --color-blue-100: #e0e4ff;
+  --color-blue-200: #c7cdfe;
+  --color-blue-300: #a5affc;
+  --color-blue-400: #818cf8;
+  --color-blue-500: #6366f1;
+  --color-blue-600: #4f46e5;
+  --color-blue-700: #4338ca;
+  --color-blue-800: #3730a3;
+  --color-blue-900: #312e81;
+
+  --color-amber-50: #fffbeb;
+  --color-amber-100: #fef3c7;
+  --color-amber-200: #fde68a;
+  --color-amber-300: #fcd34d;
+  --color-amber-400: #fbbf24;
+  --color-amber-500: #f59e0b;
+  --color-amber-600: #d97706;
+  --color-amber-700: #b45309;
+  --color-amber-800: #92400e;
+  --color-amber-900: #78350f;
+
+  --color-emerald-50: #ecfdf5;
+  --color-emerald-100: #d1fae5;
+  --color-emerald-200: #a7f3d0;
+  --color-emerald-300: #6ee7b7;
+  --color-emerald-400: #34d399;
+  --color-emerald-500: #10b981;
+  --color-emerald-600: #059669;
+  --color-emerald-700: #047857;
+  --color-emerald-800: #065f46;
+  --color-emerald-900: #064e3b;
+
+  --color-red-50: #fef2f2;
+  --color-red-100: #fee2e2;
+  --color-red-200: #fecaca;
+  --color-red-300: #fca5a5;
+  --color-red-400: #f87171;
+  --color-red-500: #ef4444;
+  --color-red-600: #dc2626;
+  --color-red-700: #b91c1c;
+  --color-red-800: #991b1b;
+  --color-red-900: #7f1d1d;
+
+  background: #f8f9fb;
+  color: #0b1220;
 }
 
 /* Fine lab grid, used sparingly on hero surfaces. */

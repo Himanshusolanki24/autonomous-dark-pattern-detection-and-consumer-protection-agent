@@ -29,12 +29,16 @@ Auth is optional in local development: requests fall back to the demo account. S
 ```
 src/
   app/
-    page.tsx              landing page
-    (app)/                the app: dashboard, scanner, agent, tasks, activity, security, settings, demo
+    page.tsx              marketing home
+    detection/ …          public pages: detection, cancellation, audit, patterns, security, pricing
+    (app)/                the app: dashboard, scanner, agent, tasks, activity, settings, demo
     api/                  REST API (auth, subscriptions, scanner, agent sessions, approvals, cancellations, activity, profile, health)
     (auth)/sign-in/       sign-in and registration
+    privacy/              privacy policy
+    ai/                   legacy product deep-dive (unlinked)
     demo-target/          StreamVault test site with planted dark patterns
   components/             UI (layout shell, agent, browser preview, shared ui)
+    home/  site/          marketing home and shared public-page shell
   lib/                    client-side helpers: API client, services, types, constants
   stores/                 Zustand store for the live agent session
   server/                 server-only code

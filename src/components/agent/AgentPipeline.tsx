@@ -69,7 +69,7 @@ function StageNode({ agent, state, isLast, compact, index }: StageNodeProps) {
           className={cn(
             "relative flex h-9 w-9 items-center justify-center rounded-full border-2 transition-all duration-300",
             isCompleted && "border-emerald-200 bg-success-soft text-emerald-600",
-            isRunning  && "border-brand bg-brand-soft text-brand shadow-[0_0_0_4px_rgba(79,70,229,0.12)]",
+            isRunning  && "border-brand bg-brand-soft text-brand shadow-[0_0_0_4px_rgba(255,213,74,0.12)]",
             isFailed   && "border-red-200 bg-danger-soft text-red-600",
             isBlocked  && "border-amber-300 bg-warning-soft text-amber-600 shadow-[0_0_0_4px_rgba(245,158,11,0.12)]",
             isIdle     && "border-border bg-surface text-zinc-300"

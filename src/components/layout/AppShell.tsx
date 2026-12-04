@@ -60,7 +60,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <MotionConfig reducedMotion="user">
       <TooltipProvider delayDuration={200}>
-        <div className="flex h-screen overflow-hidden">
+        <div className="app-dark flex h-screen overflow-hidden bg-background text-foreground">
           <Sidebar onSearch={() => setPaletteOpen(true)} />
           <MobileNav open={mobileOpen} onClose={() => setMobileOpen(false)} />
 
@@ -108,7 +108,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
                 <Link
                   href="/scanner"
-                  className="flex h-8 items-center gap-1.5 rounded-lg bg-foreground px-3 text-[12px] font-semibold text-white transition-transform active:scale-[0.97]"
+                  className="flex h-8 items-center gap-1.5 rounded-lg bg-foreground px-3 text-[12px] font-semibold text-background transition-transform active:scale-[0.97]"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span className="hidden sm:inline">New scan</span>
