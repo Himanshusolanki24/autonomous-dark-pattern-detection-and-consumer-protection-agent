@@ -105,7 +105,7 @@ The source tree points at `http://localhost:3000` so unpacked development keeps 
 npm run extension:package -- --app-url https://your-app.example.com
 ```
 
-That writes `dist/trapkiller-extension-<version>.zip` with `manifest.json` at the archive root. Bump `manifest.json`'s `version` for every upload. The listing copy, permission justifications, reviewer test steps, privacy policy and 1280×800 screenshots are in [`docs/store/listing.md`](docs/store/listing.md).
+That writes `dist/trapkiller-extension-<version>.zip` with `manifest.json` at the archive root. Bump `manifest.json`'s `version` for every upload. The listing copy, permission justifications, reviewer test steps, privacy policy and 1280×800 screenshots are in [`docs/store/listing.md`](docs/store/listing.md). Store-specific steps are in [`docs/store/publish.md`](docs/store/publish.md) for Chrome and [`docs/store/edge.md`](docs/store/edge.md) for Edge.
 
 **What it does**
 

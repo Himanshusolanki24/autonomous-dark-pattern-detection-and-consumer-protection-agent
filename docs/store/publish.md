@@ -4,6 +4,9 @@ Everything is built. The only remaining blocker is the developer account: Chrome
 charges a one-time $5 registration fee and requires the account owner to accept
 the terms. After that, upload and submit from the developer console.
 
+For Microsoft Edge, see [`edge.md`](edge.md). Edge registration is free and uses
+the same extension zip.
+
 ## What is ready
 
 | Item | Location |
