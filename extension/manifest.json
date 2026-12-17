@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "TrapKiller — Dark Pattern & Auto-Cancel Guard",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Spot dark patterns in place and cancel subscriptions with an AI agent that stops for your approval before the final click.",
   "minimum_chrome_version": "114",
   "permissions": [

@@ -128,7 +128,7 @@ Select the categories that match the declarations below:
 - **Web history:** no — only the active tab's URL, when the user opens the
   extension.
 - **Personal communications, financial and payment information, health,
-  location:** no.
+  location, user activity:** no.
 - **Sale to third parties:** no.
 - **Use for purposes unrelated to the single purpose:** no.
 
