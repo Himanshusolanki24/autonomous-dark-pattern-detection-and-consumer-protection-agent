@@ -6,13 +6,14 @@
 //   The plan behind it is in docs/design/landing-page.md.
 // =============================================================================
 
-import type { CSSProperties } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { EXTENSION, SiteShell } from "@/components/site/SiteChrome";
 import { schibsted, schibstedRupee } from "./font";
+import { Close } from "./Close";
 import { Film } from "./Film";
+import { Heading, place } from "./Heading";
 import { HeroStage } from "./HeroStage";
 import { Layers } from "./Layers";
 import { Maze } from "./Maze";
@@ -23,7 +24,6 @@ import { Redact } from "./Redact";
 import { Roll } from "./Roll";
 import { ScanStage } from "./ScanStage";
 import { Scrub } from "./Scrub";
-import { Taut } from "./Taut";
 import { TextCheck } from "./TextCheck";
 import { Trail } from "./Trail";
 import s from "./home.module.css";
@@ -133,27 +133,6 @@ const FAQ = [
     a: "No. TrapKiller collects evidence and automates a process. It does not give legal advice or guarantee an outcome.",
   },
 ];
-
-/** Lets the stylesheet stagger a piece by its place in the row. */
-const place = (i: number, n: number) => ({ "--i": i, "--n": n }) as CSSProperties;
-
-/** A heading in two voices: the claim, then the explanation, lit word by word. */
-function Heading({ claim, rest }: { claim: string; rest: string }) {
-  const words = rest.split(" ");
-  return (
-    <Scrub from={0.92} to={0.5}>
-      <h2 className={s.heading}>
-        {claim}{" "}
-        {words.map((word, i) => (
-          <span key={i} className={s.word} style={place(i, words.length)}>
-            {word}
-            {i < words.length - 1 ? " " : ""}
-          </span>
-        ))}
-      </h2>
-    </Scrub>
-  );
-}
 
 export function HomePage() {
   return (
@@ -426,32 +405,14 @@ export function HomePage() {
           </div>
         </section>
 
-        <section className={s.close}>
-          <Taut />
-          <div className={s.wrap}>
-            <Scrub from={0.85} to={0.5}>
-              <h2 className={s.closeTitle} aria-label="Find the way out.">
-                {["Find", "the", "way", "out."].map((word, w) => (
-                  <span key={word} className={s.dropWord} aria-hidden="true">
-                    {[...word].map((letter, i) => (
-                      <span key={i} style={place([0, 4, 7, 10][w] + i, 14)}>
-                        {letter}
-                      </span>
-                    ))}
-                  </span>
-                ))}
-              </h2>
-            </Scrub>
-            <div className={s.actions}>
-              <Link href="/dashboard" className={s.primary}>
-                Open TrapKiller
-              </Link>
-              <a href={EXTENSION} target="_blank" rel="noreferrer" className={s.secondary}>
-                Get the extension
-              </a>
-            </div>
-          </div>
-        </section>
+        <Close title="Find the way out.">
+          <Link href="/dashboard" className={s.primary}>
+            Open TrapKiller
+          </Link>
+          <a href={EXTENSION} target="_blank" rel="noreferrer" className={s.secondary}>
+            Get the extension
+          </a>
+        </Close>
       </Trail>
     </SiteShell>
   );

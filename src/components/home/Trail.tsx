@@ -72,7 +72,8 @@ export function Trail({ children }: { children: React.ReactNode }) {
       const w = root.clientWidth;
       const h = root.clientHeight;
       const sections = [...root.children].filter((el): el is HTMLElement => el.tagName === "SECTION");
-      if (!sections.length) return;
+      // No width means the page is hidden: there is nothing to measure.
+      if (!sections.length || !w) return;
       const pad = parseFloat(getComputedStyle(sections[0]).paddingLeft);
       const margin = (w - sections[0].clientWidth) / 2 + pad;
       const sides = [margin / 2, w - margin / 2];

@@ -1,334 +1,215 @@
+// Pricing: the plans, what forgetting costs, and the page held to its own rules.
+
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
-import {
-  EXTENSION,
-  PageCTA,
-  PageHero,
-  PageSection,
-  SiteShell,
-} from "@/components/site/SiteChrome";
-import s from "@/components/site/site.module.css";
+import { Check } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Close } from "@/components/home/Close";
+import { Heading, place } from "@/components/home/Heading";
+import { Scrub } from "@/components/home/Scrub";
+import { Trail } from "@/components/home/Trail";
+import s from "@/components/home/home.module.css";
+import { EXTENSION, REPO } from "../links";
+import { Page } from "../Page";
+import page from "../page.module.css";
+import { Forgotten } from "./Forgotten";
+import { SelfCheck } from "./SelfCheck";
+import { Ticket } from "./Ticket";
 import p from "./pricing.module.css";
 
 const PLANS = [
   {
     name: "Free",
     price: "₹0",
-    per: "/ forever",
-    desc: "Scan any page for manipulative design.",
-    features: ["Unlimited page scans", "13 pattern categories", "Cancel in your own browser", "Extension pairing"],
+    per: "for good",
+    desc: "Scan any page and see what it is doing.",
+    features: ["Unlimited page scans", "13 pattern categories", "Cancel in your own browser", "Browser extension"],
     cta: "Start free",
     href: "/dashboard",
   },
   {
     name: "Day Pass",
     price: "₹149",
-    per: "/ 24 hours",
-    desc: "Cancel everything you need in one day.",
-    features: ["Unlimited cancellations", "Cloud browser access", "Proof export", "Human approval gate"],
+    per: "once, for 24 hours",
+    desc: "Clear out everything you forgot about.",
+    features: ["Unlimited cancellations", "Cloud browser", "Proof export", "Ends by itself"],
     cta: "Create an account",
     href: "/sign-in?new",
-    badge: "One-time",
-    hot: true,
   },
   {
     name: "Pro",
     price: "₹249",
-    per: "/ month",
-    desc: "Ongoing protection for active subscribers.",
+    per: "a month",
+    desc: "Keep protection running.",
     features: ["Unlimited cancellations", "Priority browser queue", "Permanent proof archive", "Path memory insights"],
     cta: "Start Pro",
     href: "/sign-in?new",
+    lead: true,
   },
   {
-    name: "B2B & API",
+    name: "Business and API",
     price: "₹2,499",
-    per: "/ month",
-    desc: "For fintech, commerce, and compliance teams.",
-    features: ["Cancel-for-me API", "Checkout compliance scanner", "Webhooks and SIEM logs", "Dedicated support"],
-    cta: "Contact sales",
-    href: "https://github.com/Himanshusolanki24/autonomous-dark-pattern-detection-and-consumer-protection-agent/issues/new?title=B2B%20%26%20API%20enquiry",
+    per: "a month",
+    desc: "For fintech, commerce and compliance teams.",
+    features: ["Cancellation API", "Checkout compliance scanner", "Webhooks and SIEM logs", "Dedicated support"],
+    cta: "Contact us",
+    href: `${REPO}/issues/new?title=Business%20and%20API%20enquiry`,
     external: true,
   },
 ];
 
-const BARS = [
-  { label: "Day Pass × 2", value: "₹298 / year", width: "4%", tone: "amber" },
-  { label: "Pro, 12 months", value: "₹2,988 / year", width: "38%", tone: "dim" },
-  { label: "One forgotten renewal", value: "₹7,788 / year", width: "100%", tone: "red" },
-];
-
-const COMPARE = [
-  ["Unlimited page scans", "yes", "yes", "yes", "yes"],
-  ["13 pattern categories", "yes", "yes", "yes", "yes"],
-  ["Cancel with the extension", "yes", "yes", "yes", "yes"],
-  ["Extension pairing", "yes", "yes", "yes", "yes"],
-  ["Agent cancellations", "no", "yes", "yes", "yes"],
-  ["Cloud browser", "no", "yes", "yes", "yes"],
-  ["Human approval gate", "yes", "yes", "yes", "yes"],
-  ["Proof export", "no", "yes", "yes", "yes"],
-  ["Permanent proof archive", "no", "no", "yes", "yes"],
-  ["Priority browser queue", "no", "no", "yes", "yes"],
-  ["Path memory insights", "no", "no", "yes", "yes"],
-  ["API, webhooks, SIEM", "no", "no", "no", "yes"],
-  ["Checkout compliance scanner", "no", "no", "no", "yes"],
+// From which plan each one is included: 0 is Free, 3 is Business.
+const COMPARE: [string, number][] = [
+  ["Page scans", 0],
+  ["Cancelling with the extension", 0],
+  ["Your yes before the last click", 0],
+  ["Cancelling on our server", 1],
+  ["Cloud browser", 1],
+  ["Proof export", 1],
+  ["Priority browser queue", 2],
+  ["Permanent proof archive", 2],
+  ["Path memory insights", 2],
+  ["API, webhooks and SIEM logs", 3],
+  ["Checkout compliance scanner", 3],
 ];
 
 const FAQ = [
   {
-    q: "How does the 24-Hour Day Pass work?",
-    a: "You pay once for 24 hours of agent access. The pass ends automatically, there is no recurring billing, and your card is never charged again. You can cancel as many services as you need inside the window.",
+    q: "What happens when a Day Pass ends?",
+    a: "New runs on our server stop. Your account and your records stay, and there is no second charge.",
   },
   {
-    q: "Is there a subscription I have to cancel?",
-    a: "The Day Pass is one-time and never renews. Pro is month to month and can be stopped from your account settings. TrapKiller does not hide a cancellation flow behind a phone call.",
+    q: "How do I stop Pro?",
+    a: "On the web, in your account. No phone call, no survey, and no offer on the way out. We could hardly do it any other way.",
+  },
+  {
+    q: "Do I need a paid plan to cancel something?",
+    a: "No. The extension cancels in your own browser for free. The paid plans add runs on our server.",
   },
   {
     q: "How do I pay?",
-    a: "Paid plans are activated after you sign in. No card is collected on this page. The Day Pass is a single charge; Pro is billed monthly until you stop it.",
-  },
-  {
-    q: "Can the agent cancel a service without my permission?",
-    a: "Never. By architecture, TrapKiller freezes at the final irreversible step and asks for your explicit approval with the exact action and consequence. Rejecting stops the run.",
-  },
-  {
-    q: "What happens when the Day Pass expires?",
-    a: "The agent stops accepting new runs. Your account, audit log, and existing proof links stay available. Nothing auto-renews and no card is charged.",
+    a: "Paid plans are switched on after you sign in. No card is asked for on this page.",
   },
   {
     q: "Is this legal advice?",
-    a: "No. TrapKiller produces evidence and automates a process. It does not provide legal advice or guarantee an outcome with a merchant.",
+    a: "No. TrapKiller collects evidence and automates a process. It does not give legal advice or guarantee an outcome.",
   },
 ];
 
 export function PricingPage() {
   return (
-    <SiteShell>
-      <PageHero
-        center
-        label="Pricing"
-        title={
-          <>
-            Pay for the exit,
-            <br />
-            <span className={s.pageTitleMuted}>not the trap.</span>
-          </>
-        }
-        copy="Start free. Cancel what you need today with a one-time pass, or keep protection running month to month. Prices in INR. No card is collected on this page."
-        actions={
-          <>
-            <Link href="/dashboard" className={s.btnPrimary}>
+    <Page>
+      <section className={cn(s.wrap, page.intro, p.hero)}>
+        <div>
+          <h1 className={s.title}>
+            Pay for the exit, not the trap. <span>Scanning is free. The Day Pass ends on its own.</span>
+          </h1>
+          <div className={s.actions}>
+            <Link href="/dashboard" className={s.primary}>
               Start free
-              <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
             </Link>
-            <Link href="#plans" className={s.btnGhost}>
+            <a href="#compare" className={s.secondary}>
               Compare plans
-              <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
-            </Link>
-          </>
-        }
-        note={["Free to start", "One-time day pass", "Cancel Pro anytime"]}
-      />
+            </a>
+          </div>
+        </div>
+        <Ticket />
+      </section>
 
-      <PageSection
-        id="plans"
-        label="01 / Plans"
-        title={
-          <>
-            Four ways to use it.
-            <br />
-            None of them trap you.
-          </>
-        }
-        copy="The free tier is a real scanner, not a trial that expires. The Day Pass is for a one-off cleanup. Pro is for people who collect subscriptions. B2B is for teams that need the API."
-        link={{ label: "Read the security model", href: "/security" }}
-      >
-        <div className={p.plans}>
-          {PLANS.map((plan) => (
-            <div key={plan.name} className={`${p.plan} ${plan.hot ? p.planHot : ""}`}>
-              <div className={p.planTop}>
-                <span className={p.planName}>{plan.name}</span>
-                {plan.badge ? <span className={p.planBadge}>{plan.badge}</span> : null}
-              </div>
-              <p className={p.planPrice}>
-                {plan.price}
-                <span className={p.planPer}>{plan.per}</span>
+      <section id="plans" className={cn(s.wrap, p.plans)} aria-label="Plans">
+        <div className={s.plans}>
+          {PLANS.map((plan, i) => (
+            <div key={plan.name} className={s.plan} data-lead={plan.lead} style={place(i, PLANS.length)}>
+              <h2 className={s.planName}>{plan.name}</h2>
+              <p className={s.planPrice}>
+                {plan.price} <span>{plan.per}</span>
               </p>
-              <p className={p.planDesc}>{plan.desc}</p>
-              <ul className={p.planList}>
+              <p className={s.planDesc}>{plan.desc}</p>
+              <ul>
                 {plan.features.map((feature) => (
-                  <li key={feature} className={p.planItem}>
-                    <Check size={11} strokeWidth={2.4} aria-hidden="true" />
+                  <li key={feature}>
+                    <Check size={14} strokeWidth={2.2} aria-hidden="true" />
                     {feature}
                   </li>
                 ))}
               </ul>
               {plan.external ? (
-                <a
-                  href={plan.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={`${p.planCta} ${plan.hot ? p.planCtaPrimary : ""}`}
-                >
+                <a href={plan.href} target="_blank" rel="noreferrer" className={s.secondary}>
                   {plan.cta}
-                  <ArrowUpRight size={11} strokeWidth={2} aria-hidden="true" />
                 </a>
               ) : (
-                <Link
-                  href={plan.href}
-                  className={`${p.planCta} ${plan.hot ? p.planCtaPrimary : ""}`}
-                >
+                <Link href={plan.href} className={plan.lead ? s.primary : s.secondary}>
                   {plan.cta}
-                  <ArrowRight size={11} strokeWidth={2} aria-hidden="true" />
                 </Link>
               )}
             </div>
           ))}
         </div>
-        <p className={p.planNote}>
-          Paid plans are activated after sign-in. The Day Pass never auto-renews.
-        </p>
-      </PageSection>
+      </section>
 
-      <PageSection
-        label="02 / The math"
-        title={
-          <>
-            A forgotten renewal
-            <br />
-            costs more than the exit.
-          </>
-        }
-        copy="This is not a subscription you have to remember to cancel. It is a small, bounded payment for the day you decide to clean up. The comparison below uses a typical streaming plan."
-        link={{ label: "How the pass expires", href: "#questions" }}
-      >
-        <div className={p.math}>
-          <div className={p.mathCopy}>
-            <h3>One decision, one charge.</h3>
-            <p>
-              A single forgotten renewal can cost more than a year of Day Passes. The
-              pass exists so you can cancel several services in one sitting and never
-              think about the tool again.
-            </p>
-            <p>
-              <b>No auto-debit. No retention call. No second subscription to manage.</b>
-            </p>
-          </div>
-          <div className={p.mathBars}>
-            {BARS.map((bar) => (
-              <div key={bar.label} className={p.barRow}>
-                <span className={p.barLabel}>{bar.label}</span>
-                <span className={p.barTrack} aria-hidden="true">
-                  <span
-                    className={`${p.barFill} ${
-                      bar.tone === "amber" ? p.barFillAmber : bar.tone === "red" ? p.barFillRed : ""
-                    }`}
-                    style={{ width: bar.width }}
-                  />
-                </span>
-                <span
-                  className={`${p.barValue} ${
-                    bar.tone === "amber" ? p.barValueAmber : bar.tone === "red" ? p.barValueRed : ""
-                  }`}
-                >
-                  {bar.value}
-                </span>
-              </div>
-            ))}
-            <p className={p.mathFoot}>
-              Illustrative only: assumes a ₹649/month subscription. Your actual price is
-              on the merchant&apos;s page.
-            </p>
-          </div>
-        </div>
-      </PageSection>
+      <Trail>
+        <section className={cn(s.wrap, s.section)}>
+          <Heading claim="What did forgetting cost?" rest="Think of one subscription you do not use, and move the sliders." />
+          <Forgotten />
+        </section>
 
-      <PageSection
-        label="03 / Compare"
-        title={
-          <>
-            The same agent.
-            <br />
-            Different capacity.
-          </>
-        }
-        copy="Every plan uses the same detection rules, the same approval gate, and the same audit trail. Paid plans add cancellation capacity, proof retention, and queue priority."
-        link={{ label: "See what a run records", href: "/audit" }}
-      >
-        <div className={p.compareWrap}>
-          <table className={p.compare}>
-            <thead>
-              <tr>
-                <th>Feature</th>
-                <th>Free</th>
-                <th>Day Pass</th>
-                <th>Pro</th>
-                <th>B2B</th>
-              </tr>
-            </thead>
-            <tbody>
-              {COMPARE.map(([feature, free, day, pro, b2b]) => (
-                <tr key={feature}>
-                  <td>{feature}</td>
-                  {[free, day, pro, b2b].map((value, index) => (
-                    <td key={index} className={value === "yes" ? p.yes : value === "no" ? p.no : ""}>
-                      {value}
-                    </td>
+        <section id="compare" className={cn(s.wrap, s.section)}>
+          <Heading claim="Side by side." rest="Every plan gets the same checks and the same last word." />
+          <Scrub from={0.8} to={0.2}>
+            <table className={p.compare}>
+              <thead>
+                <tr>
+                  <th scope="col">
+                    <span className={s.srOnly}>Feature</span>
+                  </th>
+                  {["Free", "Day Pass", "Pro", "Business"].map((name) => (
+                    <th key={name} scope="col">
+                      {name}
+                    </th>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </PageSection>
+              </thead>
+              <tbody>
+                {COMPARE.map(([feature, from], row) => (
+                  <tr key={feature} style={place(row, COMPARE.length)}>
+                    <th scope="row">{feature}</th>
+                    {[0, 1, 2, 3].map((plan) => (
+                      <td key={plan} data-in={plan >= from || undefined} data-first={plan === from || undefined}>
+                        <span className={s.srOnly}>{plan >= from ? "Included" : "Not included"}</span>
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Scrub>
+        </section>
 
-      <PageSection
-        id="questions"
-        label="04 / Questions"
-        title={
-          <>
-            The short version,
-            <br />
-            before you start.
-          </>
-        }
-        copy="No hidden renewal, no cancellation maze, and no agent action without your approval. If a question is missing, open an issue on GitHub."
-        link={{ label: "Ask a question", href: "https://github.com/Himanshusolanki24/autonomous-dark-pattern-detection-and-consumer-protection-agent/issues", external: true }}
-      >
-        <div className={p.faq}>
-          {FAQ.map((item) => (
-            <details key={item.q} className={p.faqItem}>
-              <summary className={p.faqSummary}>
-                {item.q}
-                <span className={p.faqPlus} aria-hidden="true">
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                    <path d="M6 1v10M1 6h10" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-                  </svg>
-                </span>
-              </summary>
-              <p className={p.faqAnswer}>{item.a}</p>
-            </details>
-          ))}
-        </div>
-      </PageSection>
+        <section className={cn(s.wrap, s.section)}>
+          <Heading claim="Hold us to it." rest="A pricing page is where most of these tricks live, so run our checker on ours." />
+          <SelfCheck />
+        </section>
 
-      <PageCTA
-        title="Start with a scan. Pay only when you need the exit."
-        copy="The scanner is free. The Day Pass is one charge. The agent still waits for your approval before anything irreversible happens."
-        actions={
-          <>
-            <Link href="/dashboard" className={s.btnPrimary}>
-              Start free
-              <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
-            </Link>
-            <a href={EXTENSION} target="_blank" rel="noreferrer" className={s.btnGhost}>
-              Install the extension
-              <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
-            </a>
-          </>
-        }
-        note="No card on this page · No auto-renewal on the Day Pass"
-      />
-    </SiteShell>
+        <section id="questions" className={cn(s.wrap, s.section, s.faq)}>
+          <h2 className={s.heading}>Before you pay</h2>
+          <div>
+            {FAQ.map((item) => (
+              <details key={item.q} className={s.question}>
+                <summary>{item.q}</summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <Close title="Start with nothing down.">
+          <Link href="/dashboard" className={s.primary}>
+            Start free
+          </Link>
+          <a href={EXTENSION} target="_blank" rel="noreferrer" className={s.secondary}>
+            Get the extension
+          </a>
+        </Close>
+      </Trail>
+    </Page>
   );
 }

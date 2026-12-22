@@ -4,7 +4,7 @@ import { PatternsPage } from "@/components/site/patterns/PatternsPage";
 export const metadata: Metadata = {
   title: "Dark pattern library — TrapKiller",
   description:
-    "The thirteen deceptive-design categories named by the CCPA, with the phrase, family, severity, and rule behind each finding.",
+    "Thirteen dark patterns, each in the words a page would use on you, with why it works and what you can do about it.",
   alternates: { canonical: "/patterns" },
 };
 

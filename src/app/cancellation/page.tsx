@@ -4,7 +4,7 @@ import { CancellationPage } from "@/components/site/cancellation/CancellationPag
 export const metadata: Metadata = {
   title: "Cancellation — TrapKiller",
   description:
-    "The agent walks the cancellation path, handles retention offers, and freezes before the irreversible click. You approve; it acts.",
+    "The agent goes through the cancellation screens and turns down the offers. It stops at the last button and waits for your yes.",
   alternates: { canonical: "/cancellation" },
 };
 

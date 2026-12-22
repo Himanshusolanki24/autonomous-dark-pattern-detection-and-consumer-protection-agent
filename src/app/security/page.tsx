@@ -4,7 +4,7 @@ import { SecurityPage } from "@/components/site/security/SecurityPage";
 export const metadata: Metadata = {
   title: "Security model — TrapKiller",
   description:
-    "Four bounded actions, an SSRF firewall, a server-enforced approval gate, and seven-day proof retention. The limits are the product.",
+    "Four limits stand between the agent and anything it should not do. See what stops what, who sees which data, and what can still go wrong.",
   alternates: { canonical: "/security" },
 };
 

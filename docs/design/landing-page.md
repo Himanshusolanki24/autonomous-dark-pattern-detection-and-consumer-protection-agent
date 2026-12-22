@@ -1,6 +1,6 @@
 # Landing page design plan
 
-Scope: `/` only. The other marketing pages and the app keep their current design.
+Scope: `/`. The six pages in the menu follow the same system: see `inner-pages.md`.
 
 ## What the two references do
 
@@ -78,5 +78,5 @@ in the exit's own amber, with no divider lines. The name fills it; letters thick
 
 ## Files
 
-`src/components/home/`: `HomePage`, `HeroStage`, `Thread`, `ScanDemo`, `Maze`, `Film`, `TextCheck`, `Trail`, `Taut`, `Once`, `Scrub`, `Layers`, `Roll`, `PatternIndex`, `font`,
+`src/components/home/`: `HomePage`, `HeroStage`, `Thread`, `ScanStage`, `Maze`, `Film`, `TextCheck`, `Trail`, `Taut`, `Once`, `Scrub`, `Heading`, `Close`, `Layers`, `Roll`, `PatternIndex`, `font`,
 `home.module.css`. `SiteShell` gained an optional `className` so this page can set its own typeface.

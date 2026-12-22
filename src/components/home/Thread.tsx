@@ -166,22 +166,26 @@ export function Thread({
   knot,
   end,
   solved,
+  knotted = solved ? 0 : 1,
 }: {
   frame: RefObject<HTMLElement | null>;
   knot: RefObject<HTMLElement | null>;
   end: RefObject<HTMLElement | null>;
   solved: boolean;
+  /** How tangled it is, 1 to 0, for a knot that comes loose in stages. */
+  knotted?: number;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const target = useRef(1);
+  const target = useRef(knotted);
   const solvedAt = useRef(-1);
   const wake = useRef<() => void>(() => {});
 
   useEffect(() => {
-    target.current = solved ? 0 : 1;
-    solvedAt.current = solved ? performance.now() : -1;
+    // Every bit of slack sends light down the thread.
+    solvedAt.current = solved || knotted < target.current ? performance.now() : -1;
+    target.current = knotted;
     wake.current();
-  }, [solved]);
+  }, [solved, knotted]);
 
   useEffect(() => {
     const el = canvas.current;

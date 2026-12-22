@@ -16,7 +16,7 @@ const RULES =
 
 const LIMIT = 4000;
 
-const WHY: Record<string, string> = {
+export const WHY: Record<string, string> = {
   confirmshaming: "Makes saying no sound foolish, so you hesitate.",
   false_urgency: "Rushes you with a deadline or stock count you cannot check.",
   roach_motel: "Easy to join on the web, but leaving needs a call, a letter or a fee.",
@@ -42,7 +42,8 @@ const SAMPLES = [
   },
 ];
 
-function check(text: string): Hit[] {
+/** Runs the extension's phrase rules on some text. */
+export function check(text: string): Hit[] {
   // Same length either way, so positions still line up with what was typed.
   const plain = text.replace(/[\u2018\u2019]/g, "'");
   const hits: Hit[] = [];

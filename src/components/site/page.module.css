@@ -1,0 +1,48 @@
+/* Pieces shared by the pages in the menu. Type, colours, buttons and section
+   spacing come from components/home/home.module.css. */
+
+.intro {
+  position: relative;
+  padding-top: clamp(136px, 13vw, 184px);
+}
+
+/* A list of plain statements, divided like the questions on the landing page. */
+.facts > div {
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.facts > div:first-child {
+  padding-top: 6px;
+}
+
+.facts dt {
+  font-size: 19px;
+  font-weight: 560;
+  letter-spacing: -0.012em;
+}
+
+.facts dd {
+  max-width: 60ch;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 16.5px;
+  line-height: 1.55;
+}
+
+@media (max-width: 720px) {
+  .intro {
+    padding-top: 116px;
+  }
+}
+
+.lines li {
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line-strong);
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+.inline {
+  font-size: inherit;
+}

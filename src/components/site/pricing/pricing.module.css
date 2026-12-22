@@ -1,401 +1,314 @@
-/* Pricing page — public plans, cost math, feature comparison, FAQ. */
+/* ── The pass ────────────────────────────────────────────────────────────── */
 
-.plans {
+.hero {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-top: 1px solid var(--line);
-  border-left: 1px solid var(--line);
-}
-
-.plan {
-  display: flex;
-  flex-direction: column;
-  min-height: 420px;
-  padding: 24px;
-  border-right: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.012);
-}
-
-.planHot {
-  position: relative;
-  background: rgba(255, 213, 74, 0.035);
-}
-
-.planHot::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 213, 74, 0.7), transparent);
-}
-
-.planTop {
-  display: flex;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(40px, 6vw, 96px);
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
 }
 
-.planName {
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-}
-
-.planBadge {
-  padding: 2px 6px;
-  border: 1px solid rgba(255, 213, 74, 0.24);
-  border-radius: 999px;
-  color: var(--amber);
-  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 7px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.planPrice {
-  margin-top: 20px;
-  color: var(--ink);
-  font-size: 38px;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.035em;
-}
-
-.planPer {
-  margin-left: 4px;
-  color: var(--faint);
-  font-size: 10px;
-  font-weight: 400;
-  letter-spacing: 0;
-}
-
-.planDesc {
-  min-height: 50px;
-  margin-top: 10px;
-  color: var(--dim);
-  font-size: 11.5px;
-  line-height: 1.55;
-}
-
-.planList {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 18px 0 0;
-  padding: 14px 0 0;
-  border-top: 1px solid var(--line);
-  list-style: none;
-}
-
-.planItem {
-  display: flex;
-  align-items: flex-start;
-  gap: 7px;
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.45;
-}
-
-.planItem svg {
-  flex-shrink: 0;
-  margin-top: 1px;
-  color: var(--amber);
-}
-
-.planCta {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 36px;
-  margin-top: auto;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  color: rgba(247, 248, 248, 0.78);
-  font-size: 11px;
-  font-weight: 500;
-  transition: border-color 180ms ease, background-color 180ms ease;
-}
-
-.planCta:hover {
-  border-color: rgba(255, 255, 255, 0.26);
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.planCtaPrimary {
-  border-color: transparent;
-  background: #e7e7e8;
-  color: #08090a;
-  font-weight: 600;
-}
-
-.planCtaPrimary:hover {
-  background: #ffffff;
-}
-
-.planNote {
-  margin-top: 14px;
-  color: var(--faint);
-  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 8px;
-  line-height: 1.5;
-  text-align: center;
-}
-
-/* ── Cost math ────────────────────────────────────────────────────────────── */
-
-.math {
+.ticket {
   display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) 118px;
+  color: #15120a;
+  font-size: 17px;
+  transform: rotate(4deg);
+  filter: drop-shadow(0 34px 44px rgba(0, 0, 0, 0.7));
 }
 
-.mathCopy {
-  padding: 24px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.012);
-}
-
-.mathCopy h3 {
-  color: var(--ink);
-  font-size: 20px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-}
-
-.mathCopy p {
-  margin-top: 10px;
-  color: var(--muted);
-  font-size: 12.5px;
-  line-height: 1.7;
-}
-
-.mathCopy b {
-  color: var(--amber);
-  font-weight: 500;
-}
-
-.mathBars {
-  padding: 24px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #0a0b0d;
-}
-
-.barRow {
-  display: grid;
-  grid-template-columns: 132px minmax(0, 1fr) 88px;
-  gap: 12px;
-  align-items: center;
-  padding: 10px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-.barRow:last-child {
-  border-bottom: 0;
-}
-
-.barLabel {
-  color: var(--dim);
-  font-size: 10.5px;
-  line-height: 1.35;
-}
-
-.barTrack {
-  display: block;
-  height: 8px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.05);
-  overflow: hidden;
-}
-
-.barFill {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--dim);
-}
-
-.barFillAmber {
+/* A bite is taken out of both parts where they meet. */
+.ticketMain,
+.ticketStub {
+  padding: 28px;
   background: var(--amber);
 }
 
-.barFillRed {
-  background: rgba(240, 138, 138, 0.75);
+.ticketMain {
+  border-radius: 18px 0 0 18px;
+  mask: radial-gradient(circle 15px at 100% 0, #0000 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 15px at 100% 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
 }
 
-.barValue {
-  color: var(--muted);
-  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 9px;
-  text-align: right;
+.ticketStub {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: 28px 12px;
+  border-left: 2px dashed rgba(21, 18, 10, 0.5);
+  border-radius: 0 18px 18px 0;
+  mask: radial-gradient(circle 15px at 0 0, #0000 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 15px at 0 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+}
+
+.ticketHours {
+  margin: 34px 0 16px;
+  font-size: clamp(46px, 5vw, 74px);
+  font-weight: 520;
+  line-height: 1;
+  letter-spacing: -0.05em;
   white-space: nowrap;
 }
 
-.barValueAmber {
-  color: var(--amber);
-}
-
-.barValueRed {
-  color: var(--red);
-}
-
-.mathFoot {
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-  color: var(--faint);
-  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 8px;
-  line-height: 1.6;
-}
-
-/* ── Comparison table ─────────────────────────────────────────────────────── */
-
-.compareWrap {
-  overflow-x: auto;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-}
-
-.compare {
-  width: 100%;
-  min-width: 760px;
-  border-collapse: collapse;
-}
-
-.compare th {
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.02);
-  color: var(--faint);
-  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 7.5px;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-align: left;
-  text-transform: uppercase;
-}
-
-.compare th:not(:first-child) {
-  text-align: center;
-}
-
-.compare td {
-  padding: 11px 14px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  color: var(--dim);
-  font-size: 10.5px;
+.ticketEnd {
+  min-height: 2.9em;
+  max-width: 22ch;
   line-height: 1.45;
 }
 
-.compare tr:last-child td {
-  border-bottom: 0;
+.ticketPrice {
+  font-size: 34px;
+  font-weight: 560;
+  letter-spacing: -0.04em;
 }
 
-.compare td:first-child {
-  color: rgba(247, 248, 248, 0.8);
+.plans {
+  padding-top: clamp(72px, 8vw, 112px);
 }
 
-.compare td:not(:first-child) {
-  text-align: center;
+/* ── What forgetting costs ───────────────────────────────────────────────── */
+
+.forgotten {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: stretch;
 }
 
-.compare .yes {
-  color: var(--green);
-  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 8px;
-  text-transform: uppercase;
+.sliders {
+  display: grid;
+  align-content: center;
+  gap: 60px;
 }
 
-.compare .no {
-  color: var(--faint);
-  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 8px;
-  text-transform: uppercase;
-}
-
-/* ── FAQ ──────────────────────────────────────────────────────────────────── */
-
-.faq {
-  border-top: 1px solid var(--line);
-}
-
-.faqItem {
-  border-bottom: 1px solid var(--line);
-}
-
-.faqSummary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.sliders label {
+  display: grid;
   gap: 24px;
-  padding: 18px 0;
-  color: rgba(247, 248, 248, 0.84);
-  font-size: 13.5px;
-  font-weight: 500;
-  cursor: pointer;
-  list-style: none;
 }
 
-.faqSummary::-webkit-details-marker {
-  display: none;
-}
-
-.faqPlus {
-  flex-shrink: 0;
-  color: var(--faint);
-  transition: transform 220ms ease, color 220ms ease;
-}
-
-.faqItem[open] .faqPlus {
-  color: var(--amber);
-  transform: rotate(45deg);
-}
-
-.faqAnswer {
-  max-width: 720px;
-  padding: 0 0 18px;
+.sliders span {
   color: var(--muted);
-  font-size: 12.5px;
-  line-height: 1.7;
+  font-size: clamp(23px, 2.3vw, 32px);
+  letter-spacing: -0.025em;
 }
 
-/* ── Responsive ───────────────────────────────────────────────────────────── */
+.sliders strong {
+  color: var(--ink);
+  font-weight: 460;
+}
+
+.sliders input {
+  appearance: none;
+  width: 100%;
+  height: 30px;
+  margin: 0;
+  background: linear-gradient(#5b606a, #5b606a) center / 100% 2px no-repeat;
+  cursor: pointer;
+}
+
+.sliders input::-webkit-slider-thumb {
+  appearance: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--amber);
+}
+
+.sliders input::-moz-range-thumb {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--amber);
+}
+
+.bill {
+  padding: clamp(26px, 3vw, 44px);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--paper-ink);
+  font-size: 17px;
+}
+
+.billTotal {
+  margin: 28px 0 44px;
+  font-size: clamp(56px, 8vw, 118px);
+  font-weight: 460;
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+}
+
+.bars {
+  display: grid;
+  gap: 6px;
+}
+
+.bars span {
+  height: 20px;
+  min-width: 4px;
+  border-radius: 3px;
+  transition: width 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.barTrap {
+  background: var(--rose);
+}
+
+.barPass {
+  background: var(--amber);
+}
+
+.billNote {
+  margin-top: 20px;
+  color: var(--paper-quiet);
+  line-height: 1.5;
+}
+
+/* ── Side by side: each feature is a thread that starts at a plan ────────── */
+
+.compare {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 18px;
+  text-align: left;
+}
+
+.compare th {
+  font-weight: 400;
+}
+
+.compare thead th {
+  padding-bottom: 20px;
+  font-size: 17px;
+  font-weight: 560;
+}
+
+.compare thead th:first-child {
+  width: 36%;
+}
+
+.compare tbody th,
+.compare td {
+  height: 58px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.compare td {
+  --drawn: clamp(0, var(--p, 1) * 14 - var(--i), 1);
+  position: relative;
+}
+
+.compare td[data-in]::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: calc(100% * var(--drawn));
+  height: 3px;
+  margin-top: -1.5px;
+  background: var(--amber);
+}
+
+.compare td[data-first]::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 15px;
+  height: 15px;
+  margin-top: -7.5px;
+  border-radius: 50%;
+  background: var(--amber);
+}
+
+/* ── Our own page, checked ───────────────────────────────────────────────── */
+
+.self {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  padding: clamp(26px, 3.6vw, 52px);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--paper-quiet);
+  font-size: 17.5px;
+  line-height: 1.55;
+}
+
+.self button {
+  background: var(--paper-ink);
+  color: #fff;
+}
+
+.self button:hover {
+  background: #2a303c;
+}
+
+.self :focus-visible {
+  outline-color: #8a6200;
+}
+
+.selfTitle {
+  margin-bottom: 14px;
+  color: var(--paper-ink);
+  font-size: clamp(33px, 4.6vw, 66px);
+  font-weight: 460;
+  line-height: 1.08;
+  letter-spacing: -0.042em;
+}
 
 @media (max-width: 1024px) {
-  .plans {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .hero,
+  .forgotten {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .plan {
-    min-height: 380px;
-  }
-
-  .math {
-    grid-template-columns: 1fr;
+  .ticket {
+    max-width: 480px;
   }
 }
 
 @media (max-width: 720px) {
-  .plans {
-    grid-template-columns: 1fr;
+  .ticket {
+    grid-template-columns: minmax(0, 1fr) 96px;
+    font-size: 16px;
+    transform: rotate(2deg);
   }
 
-  .plan {
-    min-height: 0;
+  .ticketMain {
+    padding: 22px;
   }
 
-  .planList {
-    margin-bottom: 20px;
+  .ticketPrice {
+    font-size: 28px;
   }
 
-  .barRow {
-    grid-template-columns: 104px minmax(0, 1fr) 74px;
-    gap: 8px;
+  .sliders {
+    gap: 40px;
+  }
+
+  .compare {
+    font-size: 15.5px;
+  }
+
+  .compare thead th:first-child {
+    width: 29%;
+  }
+
+  .compare thead th {
+    padding-right: 4px;
+    font-size: 14px;
+    vertical-align: bottom;
+  }
+
+  .compare tbody th {
+    padding: 14px 10px 14px 0;
+    line-height: 1.35;
+  }
+
+  .self button {
+    width: 100%;
   }
 }

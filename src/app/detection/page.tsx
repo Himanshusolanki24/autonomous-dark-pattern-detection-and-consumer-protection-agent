@@ -4,7 +4,7 @@ import { DetectionPage } from "@/components/site/detection/DetectionPage";
 export const metadata: Metadata = {
   title: "Detection — TrapKiller",
   description:
-    "TrapKiller reads the rendered page, marks the manipulative phrase, and keeps the rule, severity, and source element behind every finding.",
+    "TrapKiller marks the exact phrase a page is using on you and says what it does. See how a page is read, what counts as proof, and where it can be wrong.",
   alternates: { canonical: "/detection" },
 };
 

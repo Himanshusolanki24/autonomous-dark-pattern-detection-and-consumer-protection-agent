@@ -4,7 +4,7 @@ import { PricingPage } from "@/components/site/pricing/PricingPage";
 export const metadata: Metadata = {
   title: "Pricing — TrapKiller",
   description:
-    "Start free. Clean up with a one-time ₹149 Day Pass, or keep protection running for ₹249 a month. No card on this page, no auto-renewal on the pass.",
+    "Start free. Clean up with a one-time ₹149 Day Pass that ends by itself, or keep protection running for ₹249 a month. No card on this page.",
   alternates: { canonical: "/pricing" },
 };
 
