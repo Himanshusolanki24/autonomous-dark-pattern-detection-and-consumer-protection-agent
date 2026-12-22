@@ -1,6 +1,6 @@
 # TrapKiller browser extension
 
-Manifest V3 extension for Chrome and Edge. It runs dark-pattern detection locally, highlights findings on the page, and hands subscription account pages to the TrapKiller agent for cancellation — with a human approval before the final click.
+Manifest V3 extension for Chrome and Edge. It finds dark patterns on a page and cancels subscriptions in the tab where you are already signed in. Both happen on the device, and it asks you before any button that could end the subscription.
 
 Plain JavaScript, no build step: load the folder unpacked and it runs.
 
@@ -9,11 +9,10 @@ Plain JavaScript, no build step: load the folder unpacked and it runs.
 1. Open `chrome://extensions` (or `edge://extensions`).
 2. Turn on **Developer mode**.
 3. Choose **Load unpacked** and select this `extension/` folder.
-4. Start the TrapKiller app (`npm run dev` in the repository root).
-5. In the app, open **Connections** and press **Create connection code**.
-6. Open the extension popup, paste the 8-character code, and press **Connect**.
 
-The app address defaults to `http://localhost:3000`. Change it under **Settings → App address** when the app runs elsewhere; a remote address must use `https://` because passwords and tokens travel over that connection. To sign in without a pairing code, use **Sign in with email instead** in the popup; the password is sent once to `/api/auth/login` and never stored.
+That is enough to check pages and cancel. To keep a list of subscriptions, start the TrapKiller app (`npm run dev` in the repository root), press **Create connection code** under **Connections**, and paste it in the side panel under **Settings**.
+
+The app address defaults to `http://localhost:3000`. Change it under **Settings → TrapKiller address** when the app runs elsewhere; a remote address must use `https://` because passwords and tokens travel over that connection. To sign in without a pairing code, use **Use email and password** in the side panel. Accounts that only have a passkey connect with a code; the password is sent once to `/api/auth/login` and never stored.
 
 ## Build a store zip
 
@@ -25,45 +24,60 @@ npm run extension:package -- --app-url https://your-app.example.com
 
 The result is `dist/trapkiller-extension-<version>.zip`. Upload that file in the Chrome Web Store developer console. Bump `version` in `manifest.json` for every upload. Store listing copy and permission justifications live in `docs/store/listing.md`.
 
-## What each surface does
+## What each part does
 
-| Surface | Purpose |
-| ------- | ------- |
-| Content script (`content/`) | Runs the phrase rules on every page, highlights findings with badges, shows a shadow-DOM pill. Detection is local; nothing is uploaded. |
-| Popup (`popup/`) | Connection state, current page summary, **Add this page**, subscription list, sign-out, and **Open side panel**. |
-| Side panel (`sidepanel/`) | Run console: live events, stage progress, approval buttons, stop, detections, account management, connection settings. Also works as a normal tab when Chrome refuses an automatic panel open. |
-| Service worker (`background/`) | Owns the JWT, talks to the API, opens the side panel, keeps the toolbar badge in sync. |
+| Part | Purpose |
+| ---- | ------- |
+| Popup (`popup/`) | Check the page, see its traps, allow the site, or go to the side panel to cancel. |
+| Side panel (`sidepanel/`) | Watch and steer a run, keep a list of subscriptions, change settings. Opens as a normal tab when the browser refuses a panel. |
+| Service worker (`background/`) | Owns the session token, runs the agent, talks to the API, keeps the toolbar badge in sync. |
+| Agent (`lib/agent.js`, `lib/planner.js`, `content/page.js`) | Reads the buttons, decides, clicks. |
+| On-page marks (`content/`) | Highlights findings and shows a small card in a shadow root. |
 
-## Message protocol
+## How a run works
 
-All UI → background calls use `chrome.runtime.sendMessage` and return `{ ok: true, data }` or `{ ok: false, error: { message, status, code } }`.
+1. The browser asks for access to that one site, unless it is allowed already. Access is given back when the run ends.
+2. `content/page.js` lists the visible buttons and links. If a dialog is open, only its buttons count.
+3. `lib/planner.js` picks the next one from its words, on the device.
+   - A plain link to a cancellation page is followed.
+   - Anything that could end the subscription waits for a yes: every cancel **button**, and every step on a page that sounds final. The approval covers that one label on that one page. If the button changes, it asks again.
+   - Buttons that keep, pause, upgrade or buy are never picked.
+4. It stops and hands over when a page wants a password, code or card, when no button fits, or after 15 clicks.
+5. A run counts as cancelled only when a button was approved **and** the page then says so.
+
+**Asking for help.** When it is stuck, a connected user can press **See what would be sent**, look at the redacted list of button names, and send it to `/api/agent/suggest`. The answer is a suggestion that still needs approval. No address, page text or picture is sent, and the server stores nothing.
+
+## Messages
+
+Extension pages call the service worker with `chrome.runtime.sendMessage` and get `{ ok: true, data }` or `{ ok: false, error: { message, status, code } }`. Scripts on web pages may send only `TK_DETECTIONS` and `TK_OPEN_SIDE_PANEL`; anything else from them is refused.
 
 | Message | Effect |
 | ------- | ------ |
-| `TK_GET_STATE` | Connection, user, app URL, active session, active tab |
-| `TK_CONNECT_CODE` | Redeem a pairing code (`/api/auth/pair`) and store the JWT |
-| `TK_CONNECT_PASSWORD` | Email/password sign-in (`/api/auth/login`) and store the JWT |
-| `TK_DISCONNECT` | Remove the token and cached user |
-| `TK_SET_APP_URL` | Validate and save the app origin |
-| `TK_LIST_SUBSCRIPTIONS` / `TK_ADD_SUBSCRIPTION` / `TK_REMOVE_SUBSCRIPTION` | Subscription accounts |
-| `TK_START_RUN` / `TK_START_CANCEL` | Start a cancellation or read-only inspection run |
-| `TK_FETCH_SESSION` / `TK_FETCH_EVENTS` | Poll run state and event log |
-| `TK_APPROVE` / `TK_REJECT` / `TK_STOP` | Human decisions |
-| `TK_OPEN_SIDE_PANEL` | Open the side panel in a mode (`default`, `run`, `add`, `connect`) |
-| `TK_DETECTIONS` | Content script reports a finding count for the badge |
+| `TK_GET_STATE` | Connection, user, app address, current tab, current run |
+| `TK_CHECK_TAB` | Run the detector on one open tab |
+| `TK_CONNECT_CODE` / `TK_CONNECT_PASSWORD` / `TK_DISCONNECT` | Account connection |
+| `TK_SET_APP_URL` | Validate and save the app address |
+| `TK_LIST_SUBSCRIPTIONS` / `TK_ADD_SUBSCRIPTION` / `TK_REMOVE_SUBSCRIPTION` | Subscription list |
+| `TK_RUN_START` / `TK_RUN_APPROVE` / `TK_RUN_CONTINUE` / `TK_RUN_STOP` / `TK_RUN_CLEAR` | Steer a run |
+| `TK_RUN_NAMES` / `TK_RUN_ASK` | Preview, then send, the button names |
+| `TK_OPEN_SIDE_PANEL` | Open the side panel |
+| `TK_DETECTIONS` | A page reports how many traps it has, for the badge |
 
-The content script additionally answers `TK_GET_FINDINGS` with the current page's findings.
+The state of a run is in `chrome.storage.session` under `run`, so it is gone when the browser closes. The last 30 results are in `chrome.storage.local` under `history`.
 
 ## Permissions
 
 | Permission | Why |
 | ---------- | --- |
-| `storage` | Store the JWT, app URL and active session id |
-| `sidePanel` | Run console beside the page |
-| `tabs`, `activeTab` | Read the active tab's URL/title for "Add this page" and the agent handoff |
-| `host_permissions: http/https` | Detect patterns on any site and call the TrapKiller API |
+| `storage` | Store the session token, app address and run history |
+| `sidePanel` | Steer a run beside the page |
+| `activeTab` | Read the page the popup is opened on: its URL/title, and its text when you press **Check this page** |
+| `scripting` | Run the detector on that page and on sites you allow, and click for you during a run |
+| `optional_host_permissions` | Nothing at install. The browser asks for one site when you turn on **Always check**, or for the length of a run |
 
-The extension does **not** request `cookies`, `history`, `webRequest`, or access to your passwords. It cannot read other extensions' storage or the app's HttpOnly cookie.
+Calls to the TrapKiller API rely on the server's CORS rules, not on site access. Updating from 1.0 gives back the all-sites access that version required.
+
+The extension does **not** request `tabs`, `cookies`, `history`, `webRequest`, or access to your passwords. It cannot read other extensions' storage or the app's HttpOnly cookie.
 
 ## Security model
 
@@ -71,30 +85,37 @@ The extension does **not** request `cookies`, `history`, `webRequest`, or access
 - **Token isolation.** `chrome.storage.local.setAccessLevel("TRUSTED_CONTEXTS")` keeps the JWT out of content scripts; only extension pages and the service worker can read it.
 - **Short-lived, revocable token.** The JWT is HS256-signed, valid for 7 days, and carries a `ver` claim. **Sign out everywhere** in the app bumps `token_version` and revokes every token, including the extension's.
 - **Single-use pairing codes.** Codes are 8 characters from an unambiguous alphabet, expire after 5 minutes, and only a SHA-256 hash is stored. Redemption is a conditional update, so the first use wins.
-- **Local detection.** The phrase table runs in the page; no page text leaves the browser unless you explicitly start an agent run or add the account.
-- **Human approval.** Cancellation runs park on the final confirmation screen. Approve or reject in the run console; nothing clicks itself.
+- **Local by default.** Pages are read, judged and clicked on the device. What you type in a field is never read.
+- **Human approval.** See “How a run works”. Pages cannot approve for you: the panel is an extension page, and web pages cannot send it messages.
 - **Least privilege in the app.** The server uses the service role for custom auth, so every API query filters by the authenticated user id. One account cannot read another's sessions, events, proofs or subscriptions.
 - **Minimal account data.** Added account URLs are saved without query strings or fragments, so session ids and tracking parameters from a billing page do not land in the database.
 
 ## Known limitations
 
 - Chrome/Edge only. Firefox supports MV3 differently (event pages, `browser.*`), so it is not wired up.
-- The content-script detector is deliberately conservative and phrase-based. The web app's scanner and the agent remain the authority; the badge is a hint, not a verdict.
-- Chrome requires a user gesture for `sidePanel.open()`. The popup opens the panel directly; a run started from the in-page pill opens the same console in a tab instead. Both support approval.
-- The run console polls every 2 seconds while a run is active. Realtime would need a websocket or SSE endpoint.
+- Detection and planning go by words, in English. Sites in other languages end in “Your turn”.
+- Clicks are made by script, so a site that only accepts real mouse clicks will not react. The run then hands over to you.
+- Cancel flows inside a frame from another site are not read.
+- A run is one tab at a time.
 - If the app is on `https://`, the extension must also be served from a secure context; mixed content is blocked by the browser, not by TrapKiller.
-- The extension needs the app running. There is no offline queue.
+- The subscription list and “Ask TrapKiller’s AI” need the app running. Checking and cancelling do not.
 
 ## File map
 
 ```
 manifest.json
-background/service-worker.js   message router, token owner, badge
-lib/api.js                     API client, storage helpers, error type
-content/detector.js            phrase rules + structural checks
-content/highlighter.js         shadow-DOM badges and action pill
+background/service-worker.js   messages, session token, badge
+lib/agent.js                   the run: read, decide, ask, click
+lib/planner.js                 which button is next, and whether to ask first
+lib/redact.js                  hides personal details in button names
+lib/api.js                     API client and stored session
+lib/sites.js                   which sites may be read
+content/page.js                reads and clicks buttons during a run
+content/detector.js            phrase rules and structural checks
+content/highlighter.js         marks and card on the page
 content/content.css            zero-size shadow host
-popup/                         connection + quick actions
-sidepanel/                     run console + accounts + settings
+ui/                            theme, font, thread, shared helpers
+popup/                         one look at this page
+sidepanel/                     cancel, accounts, settings
 icons/                         toolbar icons (16/32/48/128)
 ```

@@ -194,7 +194,11 @@
       if (parentClaimed) continue;
 
       for (const rule of RULES) {
-        if (rule.patterns.some((re) => re.test(text))) {
+        const hit = rule.patterns.find((re) => re.test(text));
+        if (hit) {
+          // Mark the words themselves, not the card around them. The smaller
+          // element comes later in this loop.
+          if ([...el.children].some((child) => isVisible(child) && hit.test(textOf(child)))) break;
           push(rule.type, rule.label, rule.severity, el, text);
           claimed.add(el);
           break;

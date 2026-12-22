@@ -1,12 +1,14 @@
 // =============================================================================
 // background/service-worker.js
 // Central message router. Owns the JWT (chrome.storage.local), talks to the
-// TrapKiller API, opens the side panel, and keeps the toolbar badge in sync.
+// TrapKiller API, runs the on-device agent, and keeps the toolbar badge in sync.
 // =============================================================================
 
+import * as agent from "../lib/agent.js";
 import * as api from "../lib/api.js";
+import { checkTab, dropBroadAccess, syncSites } from "../lib/sites.js";
 
-const BADGE_COLOR = "#f59e0b";
+const BADGE_COLOR = "#ff4f6e";
 
 /**
  * Keep the JWT out of content scripts. `chrome.storage.local` is shared with
@@ -40,33 +42,39 @@ function fail(err) {
   };
 }
 
-async function activeTab() {
-  const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+async function activeTab(tabId) {
+  const tab = tabId
+    ? await chrome.tabs.get(tabId).catch(() => null)
+    : (await chrome.tabs.query({ active: true, lastFocusedWindow: true }))[0];
   if (!tab) return null;
   return { id: tab.id, url: tab.url || "", title: tab.title || "" };
 }
 
+/** The page's own scripts are strangers: all they may do is report a count and open the panel. */
+const FROM_PAGE = new Set(["TK_DETECTIONS", "TK_OPEN_SIDE_PANEL"]);
+const isOwnPage = (sender) => Boolean(sender.url && sender.url.startsWith(chrome.runtime.getURL("")));
+
 async function openSidePanel(tabId, mode) {
-  await chrome.storage.session.set({ sidePanelMode: mode || "default", sidePanelTabId: tabId || null });
   try {
-    if (tabId) {
-      await chrome.sidePanel.open({ tabId });
-    } else {
-      const tab = await activeTab();
-      if (!tab || !tab.id) throw new Error("No active tab to attach the panel to.");
-      await chrome.sidePanel.open({ tabId: tab.id });
-    }
-    return "panel";
+    // First, with nothing awaited before it: the browser only allows this right after a click.
+    await chrome.sidePanel.open({ tabId });
+    await chrome.storage.session.set({ panelMode: mode || null });
   } catch {
-    // Chrome requires a user gesture for sidePanel.open(). A message from a
-    // content script loses that gesture, so open the run console as a tab
-    // instead of failing silently. Approval still works there.
-    const url = chrome.runtime.getURL(
-      `sidepanel/sidepanel.html?mode=${encodeURIComponent(mode || "default")}`
-    );
+    const url = chrome.runtime.getURL(`sidepanel/sidepanel.html?tab=${tabId}&mode=${encodeURIComponent(mode || "")}`);
     await chrome.tabs.create({ url });
-    return "tab";
   }
+}
+
+/** Words of the person's own that must never be in a button name we send. */
+async function privateTerms() {
+  const { user } = await api.getStore();
+  const name = (user && user.name) || "";
+  return [name, ...name.split(/\s+/), user && user.email].filter((term) => term && term.length > 2);
+}
+
+/** Runs after the page confirmed the cancellation. */
+async function onCancelled(run) {
+  if (run.accountId) await api.markCancelled(run.accountId).catch(() => {});
 }
 
 function setBadge(tabId, count) {
@@ -89,19 +97,20 @@ async function handle(message, sender) {
     case "TK_GET_STATE": {
       const store = await api.getStore();
       const session = await api.getSession();
-      const tab = await activeTab();
+      const tab = await activeTab(message.tabId);
       return ok({
         appUrl: store.appUrl,
         connected: Boolean(session),
         user: session ? store.user : null,
         expiresAt: session ? store.expiresAt : null,
-        activeSessionId: store.activeSessionId,
         tab,
+        run: await agent.getRun(),
       });
     }
 
-    case "TK_GET_TAB":
-      return ok(await activeTab());
+    case "TK_CHECK_TAB":
+      await checkTab(message.tabId);
+      return ok({ checked: true });
 
     case "TK_CONNECT_CODE": {
       const session = await api.connectWithCode(message.code, message.appUrl);
@@ -131,70 +140,60 @@ async function handle(message, sender) {
       await api.removeSubscription(message.id);
       return ok({ removed: true });
 
-    case "TK_START_CANCEL":
-    case "TK_START_RUN": {
-      const tab = sender && sender.tab ? sender.tab : await activeTab();
-      const targetUrl = message.targetUrl || (tab && tab.url);
-      if (!targetUrl) throw new Error("Open the subscription page first.");
-      const goal =
-        message.goal === "detect_dark_patterns" ? "detect_dark_patterns" : "cancel_subscription";
-      const result = await api.startRun({
-        goal,
-        targetUrl,
-        subscriptionId: goal === "cancel_subscription" ? message.subscriptionId : undefined,
-      });
-      await chrome.storage.local.set({ activeSessionId: result.sessionId });
-      // Only content-script starts need the console opened for them. The side
-      // panel is already visible when it starts a run.
-      if (sender && sender.tab) {
-        const tabId = sender.tab.id || message.tabId;
-        await openSidePanel(tabId, "run").catch(() => {});
-      }
-      return ok(result);
-    }
+    case "TK_RUN_START":
+      return ok(await agent.startRun(message, onCancelled));
 
-    case "TK_OPEN_SIDE_PANEL": {
-      const tabId = (sender && sender.tab && sender.tab.id) || message.tabId;
-      const opened = await openSidePanel(tabId, message.mode);
-      return ok({ opened: true, mode: opened });
-    }
+    case "TK_RUN_APPROVE":
+      await agent.approve(onCancelled);
+      return ok({});
 
-    case "TK_FETCH_SESSION":
-      return ok(await api.fetchSession(message.sessionId));
+    case "TK_RUN_CONTINUE":
+      await agent.resume(message, onCancelled);
+      return ok({});
 
-    case "TK_FETCH_EVENTS":
-      return ok({ events: await api.fetchEvents(message.sessionId) });
+    case "TK_RUN_STOP":
+      await agent.stopRun(message.message);
+      return ok({});
 
-    case "TK_APPROVE":
-      return ok(await api.approveSession(message.sessionId));
+    case "TK_RUN_NAMES":
+      return ok({ names: await agent.namesToSend(await privateTerms()) });
 
-    case "TK_REJECT":
-      return ok(await api.rejectSession(message.sessionId));
+    case "TK_RUN_ASK":
+      await agent.askForHelp(await privateTerms(), api.suggestButton);
+      return ok({});
 
-    case "TK_STOP":
-      return ok(await api.stopSession(message.sessionId));
+    case "TK_RUN_CLEAR":
+      if (!agent.isActive(await agent.getRun())) await chrome.storage.session.remove("run");
+      return ok({});
+
+    case "TK_OPEN_SIDE_PANEL":
+      await openSidePanel((sender.tab && sender.tab.id) || message.tabId, message.mode);
+      return ok({});
 
     case "TK_DETECTIONS": {
       const tabId = (sender && sender.tab && sender.tab.id) || message.tabId;
       setBadge(tabId, Number(message.count) || 0);
-      return ok({ count: message.count || 0 });
+      // The page keeps its own card out of the way while the agent is working there.
+      const run = await agent.getRun();
+      return ok({ running: agent.isActive(run) && run.tabId === tabId });
     }
-
-    case "TK_SET_ACTIVE_SESSION":
-      await chrome.storage.local.set({ activeSessionId: message.sessionId || null });
-      return ok({ activeSessionId: message.sessionId || null });
-
-    case "TK_CLEAR_ACTIVE_SESSION":
-      await chrome.storage.local.remove(["activeSessionId"]);
-      return ok({ cleared: true });
 
     default:
       return fail(new Error(`Unknown message: ${message && message.type}`));
   }
 }
 
+// Runs every time this worker starts, including after the browser put it to sleep mid-run.
+const ready = agent.recover().catch(() => {});
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  handle(message, sender)
+  if (!isOwnPage(sender) && !FROM_PAGE.has(message && message.type)) {
+    sendResponse(fail(new Error("Not allowed from a web page.")));
+    return false;
+  }
+  // Opening the panel cannot wait: the browser needs the click to be fresh.
+  const answer = message.type === "TK_OPEN_SIDE_PANEL" ? handle(message, sender) : ready.then(() => handle(message, sender));
+  answer
     .then(sendResponse)
     .catch((err) => sendResponse(fail(err)));
   return true;
@@ -202,6 +201,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
 chrome.runtime.onInstalled.addListener(async () => {
   await hardenStorage();
+  await dropBroadAccess().catch(() => {});
+  await syncSites().catch(() => {});
+  await chrome.storage.local.remove("activeSessionId");
   const store = await api.getStore();
   if (!store.appUrl) {
     await chrome.storage.local.set({ appUrl: api.DEFAULT_APP_URL });
@@ -215,7 +217,17 @@ chrome.runtime.onInstalled.addListener(async () => {
 
 chrome.runtime.onStartup.addListener(() => {
   void hardenStorage();
+  void syncSites().catch(() => {});
 });
+
+chrome.tabs.onRemoved.addListener(async (tabId) => {
+  const run = await agent.getRun();
+  if (run && run.tabId === tabId) await agent.stopRun("The tab was closed, so the run stopped.");
+});
+
+// Allowing or removing a site, here or in the browser's own settings.
+chrome.permissions.onAdded.addListener(() => void syncSites().catch(() => {}));
+chrome.permissions.onRemoved.addListener(() => void syncSites().catch(() => {}));
 
 chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
   if (changeInfo.status === "loading") setBadge(tabId, 0);

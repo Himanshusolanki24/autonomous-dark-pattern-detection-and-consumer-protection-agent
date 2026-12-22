@@ -1,16 +1,16 @@
 {
   "manifest_version": 3,
   "name": "TrapKiller — Dark Pattern & Auto-Cancel Guard",
-  "version": "1.0.1",
-  "description": "Spot dark patterns in place and cancel subscriptions with an AI agent that stops for your approval before the final click.",
+  "version": "1.2.0",
+  "description": "Spot dark patterns on a page and cancel subscriptions in your own browser. It asks you before the last click.",
   "minimum_chrome_version": "114",
   "permissions": [
     "storage",
     "sidePanel",
-    "tabs",
-    "activeTab"
+    "activeTab",
+    "scripting"
   ],
-  "host_permissions": [
+  "optional_host_permissions": [
     "http://*/*",
     "https://*/*"
   ],
@@ -18,28 +18,12 @@
     "service_worker": "background/service-worker.js",
     "type": "module"
   },
-  "content_scripts": [
-    {
-      "matches": [
-        "http://*/*",
-        "https://*/*"
-      ],
-      "js": [
-        "content/detector.js",
-        "content/highlighter.js"
-      ],
-      "css": [
-        "content/content.css"
-      ],
-      "run_at": "document_idle",
-      "all_frames": false
-    }
-  ],
   "action": {
     "default_title": "TrapKiller",
     "default_popup": "popup/popup.html",
     "default_icon": {
       "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
       "48": "icons/icon-48.png",
       "128": "icons/icon-128.png"
     }
