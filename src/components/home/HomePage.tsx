@@ -1,166 +1,108 @@
-"use client";
-
 // =============================================================================
-// Homepage — near-black editorial marketing page.
+// Landing page.
 //
-// Design notes:
-//   • One typeface, one accent (amber), hairline borders, no gradient cards.
-//   • Product stages carry the page; copy stays concrete and short.
-//   • All mockups are illustrative and aria-hidden.
+//   One idea: a thread that is knotted when you arrive and straight when you
+//   leave. Rose marks a trap, amber marks TrapKiller and the way out.
+//   The plan behind it is in docs/design/landing-page.md.
 // =============================================================================
 
+import type { CSSProperties } from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Ban,
-  Check,
-  Clock3,
-  FileCheck2,
-  Globe2,
-  Hand,
-  KeyRound,
-  MousePointerClick,
-  Network,
-  ScanLine,
-  type LucideIcon,
-} from "lucide-react";
-import { Reveal } from "@/components/ui/motion";
+import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { EXTENSION, PageCTA, SiteShell } from "@/components/site/SiteChrome";
+import { EXTENSION, SiteShell } from "@/components/site/SiteChrome";
+import { schibsted, schibstedRupee } from "./font";
+import { Film } from "./Film";
+import { HeroStage } from "./HeroStage";
+import { Layers } from "./Layers";
+import { Maze } from "./Maze";
+import { Once } from "./Once";
+import { OwnBrowser } from "./OwnBrowser";
+import { PatternIndex } from "./PatternIndex";
+import { Redact } from "./Redact";
+import { Roll } from "./Roll";
+import { ScanStage } from "./ScanStage";
+import { Scrub } from "./Scrub";
+import { Taut } from "./Taut";
+import { TextCheck } from "./TextCheck";
+import { Trail } from "./Trail";
 import s from "./home.module.css";
-import { ApprovalStage, AuditStage, DetectionStage, RunConsole } from "./mockups";
+import own from "./own.module.css";
 
 const RECORD = [
   {
     figure: "75.7%",
-    copy: "of subscription sites used at least one dark pattern.",
-    source: "ICPEN sweep · 2024",
+    copy: "of 642 subscription sites and apps checked by regulators used at least one dark pattern.",
+    source: "ICPEN sweep, 2024",
+    href: "https://icpen.org/news/1360",
   },
   {
     figure: "13",
-    copy: "deceptive design categories are banned in India.",
-    source: "CCPA guidelines · 2023",
+    copy: "dark patterns are named and prohibited under India’s consumer protection guidelines.",
+    source: "CCPA guidelines, 2023",
+    href: "https://pib.gov.in/PressReleasePage.aspx?PRID=1983994",
   },
   {
     figure: "$2.5B",
-    copy: "paid by Amazon to settle hard-to-cancel Prime claims.",
-    source: "US FTC · 2025",
+    copy: "is what Amazon agreed to pay to settle US claims over Prime sign-ups and cancellations.",
+    source: "FTC settlement, 2025",
+    href: "https://www.pbs.org/newshour/economy/amazon-to-pay-2-5-billion-to-settle-ftc-allegations-it-duped-customers-into-enrolling-in-prime",
   },
 ];
 
-const DETECTION_FEATURES: { title: string; copy: string; icon: LucideIcon }[] = [
-  {
-    title: "Phrase-level evidence",
-    copy: "Every finding keeps the exact copy, the pattern family, and the severity. No unexplained score.",
-    icon: ScanLine,
-  },
-  {
-    title: "Thirteen categories",
-    copy: "Mapped to the CCPA list, from confirmshaming and false urgency to drip pricing and roach motel.",
-    icon: FileCheck2,
-  },
-  {
-    title: "Local-first by default",
-    copy: "Page text is scanned on your device. Nothing is uploaded until you start a run or submit a URL.",
-    icon: Globe2,
-  },
+const RECEIPT = [
+  ["Opened account page", "Agent"],
+  ["Found cancel link", "Agent"],
+  ["Declined 1 month free", "Agent"],
+  ["Approved final click", "You"],
+  ["Cancelled", "Agent"],
+  ["Screenshot saved", "Agent"],
 ];
 
-const CANCELLATION_FEATURES: { title: string; copy: string; icon: LucideIcon }[] = [
-  {
-    title: "A declared goal",
-    copy: "Every run starts with cancel or inspect. The URL never decides what the agent is allowed to do.",
-    icon: Clock3,
-  },
-  {
-    title: "Four bounded actions",
-    copy: "Click, type, scroll, wait. No purchases, no new subscriptions, no password changes.",
-    icon: Ban,
-  },
-  {
-    title: "A real stop",
-    copy: "End a run from the side panel, the app, or the in-page pill. The browser is released immediately.",
-    icon: MousePointerClick,
-  },
-];
-
-const PATTERNS = [
-  { name: "Confirmshaming", example: "“No thanks, I like paying more.”", tag: "Copy" },
-  { name: "False urgency", example: "“Offer ends in 04:59.”", tag: "Pressure" },
-  { name: "Scarcity", example: "“Only 2 left at this price.”", tag: "Pressure" },
-  { name: "Forced continuity", example: "“Your free trial converts automatically.”", tag: "Billing" },
-  { name: "Roach motel", example: "“Cancel by phone, weekdays 9–5.”", tag: "Friction" },
-  { name: "Drip pricing", example: "“Service fee added at checkout.”", tag: "Pricing" },
-  { name: "Bait and switch", example: "“Advertised price, different product.”", tag: "Misleading" },
-  { name: "Disguised ads", example: "“Sponsored result styled as editorial.”", tag: "Misleading" },
-  { name: "Nagging", example: "“Ask again on every page load.”", tag: "Friction" },
-  { name: "Obstruction", example: "“Six screens to reach cancel.”", tag: "Friction" },
-  { name: "Sneaking", example: "“Item added to cart by default.”", tag: "Default" },
-  { name: "Social proof", example: "“12 people are viewing this.”", tag: "Pressure" },
-  { name: "Privacy zuckering", example: "“Share data with 847 partners.”", tag: "Privacy" },
-];
-
-const GUARDRAILS: { title: string; copy: string; icon: LucideIcon }[] = [
-  {
-    title: "Human approval",
-    copy: "The irreversible action is frozen until you click Approve. Reject, and the session aborts cleanly.",
-    icon: Hand,
-  },
-  {
-    title: "Bounded actions",
-    copy: "The agent can click, type, scroll, and wait. It cannot purchase, subscribe, or change credentials.",
-    icon: MousePointerClick,
-  },
-  {
-    title: "Network isolation",
-    copy: "DNS validation blocks private IPs and cloud metadata endpoints before the browser opens a page.",
-    icon: Network,
-  },
-  {
-    title: "No secret retention",
-    copy: "Passwords and card numbers are never written to the account record. Session data wipes on exit.",
-    icon: KeyRound,
-  },
+/** What an account row holds for someone who signs in with a passkey. */
+const RECORD_KEPT: [string, string][] = [
+  ["Email", "you@example.com"],
+  ["Password", "None"],
+  ["Public key", "pQECAyYgASFYIPk2v…"],
+  ["Recovery code", "Scrambled"],
 ];
 
 const PLANS = [
   {
     name: "Free",
     price: "₹0",
-    per: "/ forever",
-    desc: "Scan any page for manipulative design.",
-    features: ["Unlimited page scans", "13 pattern categories", "Demo run on StreamVault", "Extension pairing"],
+    per: "for good",
+    desc: "Scan any page and see what it is doing.",
+    features: ["Unlimited page scans", "13 pattern categories", "Cancel in your own browser", "Browser extension"],
     cta: "Start free",
     href: "/dashboard",
   },
   {
     name: "Day Pass",
     price: "₹149",
-    per: "/ 24 hours",
-    desc: "Cancel everything you need in one day.",
-    features: ["Unlimited cancellations", "Cloud browser access", "Proof export", "Human approval gate"],
-    cta: "Get a day pass",
+    per: "once, for 24 hours",
+    desc: "Clear out everything you forgot about.",
+    features: ["Unlimited cancellations", "Cloud browser", "Proof export", "Does not renew"],
+    cta: "Get a Day Pass",
     href: "/pricing",
-    badge: "One-time",
   },
   {
     name: "Pro",
     price: "₹249",
-    per: "/ month",
-    desc: "Ongoing protection for active subscribers.",
+    per: "a month",
+    desc: "Keep protection running.",
     features: ["Unlimited cancellations", "Priority browser queue", "Permanent proof archive", "Path memory insights"],
     cta: "Start Pro",
     href: "/pricing",
-    pro: true,
+    lead: true,
   },
   {
-    name: "B2B & API",
+    name: "Business and API",
     price: "₹2,499",
-    per: "/ month",
-    desc: "For fintech, commerce, and compliance teams.",
-    features: ["Cancel-for-me API", "Checkout compliance scanner", "Webhooks and SIEM logs", "Dedicated support"],
-    cta: "Contact sales",
+    per: "a month",
+    desc: "For fintech, commerce and compliance teams.",
+    features: ["Cancellation API", "Checkout compliance scanner", "Webhooks and SIEM logs", "Dedicated support"],
+    cta: "See business plan",
     href: "/pricing",
   },
 ];
@@ -168,422 +110,349 @@ const PLANS = [
 const FAQ = [
   {
     q: "Does TrapKiller cancel the subscription for me?",
-    a: "It does the navigation, fills the forms, and handles retention offers. The final confirmation is yours. You approve the click; the agent executes it.",
+    a: "It does everything up to the last click: finding the page and turning down the offers. You approve that click, and then it presses the button.",
   },
   {
-    q: "What data leaves my browser?",
-    a: "The local scan stays on your device. Page text is sent only when you start an agent run or submit a URL to the scanner.",
+    q: "What leaves my browser?",
+    a: "With the extension, nothing about the page: it checks and cancels in your own browser. If it gets stuck, it can send the button names, after showing you the list. The scanner on this website is different: it opens the link you give it on our server.",
+  },
+  {
+    q: "Do I have to give you a password?",
+    a: "No. You can check pages and cancel with the extension without an account. If you make one, a passkey signs you in with your face, fingerprint or device PIN. A password is optional.",
   },
   {
     q: "Which sites work?",
-    a: "Sites with a standard web cancellation flow. Phone-only or in-person cancellations are out of scope for now.",
+    a: "Sites that let you cancel on the web. If a company only accepts cancellations by phone or in person, TrapKiller cannot do it for you.",
   },
   {
     q: "How long are screenshots kept?",
-    a: "Verification screenshots are retained for seven days, then deleted automatically.",
+    a: "Seven days by default, then they are deleted automatically.",
   },
   {
     q: "Is this legal advice?",
-    a: "No. TrapKiller produces evidence and automates a process. It does not provide legal advice or guarantee an outcome.",
+    a: "No. TrapKiller collects evidence and automates a process. It does not give legal advice or guarantee an outcome.",
   },
 ];
 
-/* ── Hero ────────────────────────────────────────────────────────────────── */
+/** Lets the stylesheet stagger a piece by its place in the row. */
+const place = (i: number, n: number) => ({ "--i": i, "--n": n }) as CSSProperties;
 
-function Hero() {
+/** A heading in two voices: the claim, then the explanation, lit word by word. */
+function Heading({ claim, rest }: { claim: string; rest: string }) {
+  const words = rest.split(" ");
   return (
-    <section className={s.hero} aria-labelledby="home-hero-title">
-      <div className={s.heroScene} aria-hidden="true">
-        <div className={s.heroGrid} />
-      </div>
-
-      <div className={cn(s.container, s.heroInner)}>
-        <Reveal>
-          <p className={s.eyebrow}>
-            <span className={s.eyebrowDot} />
-            Open source · Chrome &amp; Edge
-          </p>
-          <h1 id="home-hero-title" className={s.heroTitle}>
-            Leaving should be
-            <br />
-            <span className={s.heroMuted}>as easy as joining.</span>
-          </h1>
-          <p className={s.heroCopy}>
-            TrapKiller reads the page for manipulative design, walks the cancellation maze in a real browser, and
-            freezes before the final click. You approve. It acts.
-          </p>
-          <div className={s.heroActions}>
-            <Link href="/dashboard" className={s.btnPrimary}>
-              Open TrapKiller
-              <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
-            </Link>
-            <a href={EXTENSION} target="_blank" rel="noreferrer" className={s.btnGhost}>
-              Install from source
-              <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
-            </a>
-          </div>
-          <ul className={s.heroMarks}>
-            {["No card required", "Human-approved clicks", "Local-first detection"].map((mark) => (
-              <li key={mark}>
-                <Check size={11} strokeWidth={2.6} aria-hidden="true" />
-                {mark}
-              </li>
-            ))}
-          </ul>
-        </Reveal>
-
-        <Reveal delay={0.1} y={22}>
-          <div className={s.heroStage}>
-            <div className={s.stageGlow} aria-hidden="true" />
-            <RunConsole />
-          </div>
-        </Reveal>
-      </div>
-    </section>
-  );
-}
-
-/* ── Record strip ────────────────────────────────────────────────────────── */
-
-function RecordStrip() {
-  return (
-    <section className={s.record} aria-label="The regulatory record">
-      <div className={cn(s.container, s.recordInner)}>
-        <p className={s.recordLabel}>The record</p>
-        <div className={s.recordGrid}>
-          {RECORD.map((item) => (
-            <div key={item.figure} className={s.recordItem}>
-              <p className={s.recordFigure}>{item.figure}</p>
-              <p className={s.recordCopy}>{item.copy}</p>
-              <p className={s.recordSource}>{item.source}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ── Section scaffold ────────────────────────────────────────────────────── */
-
-function Section({
-  id,
-  label,
-  title,
-  copy,
-  link,
-  children,
-}: {
-  id: string;
-  label: string;
-  title: React.ReactNode;
-  copy: string;
-  link: { label: string; href: string };
-  children: React.ReactNode;
-}) {
-  return (
-    <section id={id} className={s.section}>
-      <div className={s.container}>
-        <div className={s.sectionHead}>
-          <Reveal>
-            <p className={s.sectionLabel}>{label}</p>
-            <h2 className={s.sectionTitle}>{title}</h2>
-          </Reveal>
-          <Reveal delay={0.08}>
-            <p className={s.sectionCopy}>{copy}</p>
-            <Link href={link.href} className={s.sectionLink}>
-              {link.label}
-              <ArrowUpRight size={13} strokeWidth={2} aria-hidden="true" />
-            </Link>
-          </Reveal>
-        </div>
-        <div className={s.sectionBody}>{children}</div>
-      </div>
-    </section>
-  );
-}
-
-function FeatureRow({ features }: { features: { title: string; copy: string; icon: LucideIcon }[] }) {
-  return (
-    <div className={s.featureRow}>
-      {features.map((feature) => {
-        const Icon = feature.icon;
-        return (
-          <div key={feature.title} className={s.feature}>
-            <Icon className={s.featureIcon} size={15} strokeWidth={1.9} aria-hidden="true" />
-            <h3 className={s.featureTitle}>{feature.title}</h3>
-            <p className={s.featureCopy}>{feature.copy}</p>
-          </div>
-        );
-      })}
-    </div>
+    <Scrub from={0.92} to={0.5}>
+      <h2 className={s.heading}>
+        {claim}{" "}
+        {words.map((word, i) => (
+          <span key={i} className={s.word} style={place(i, words.length)}>
+            {word}
+            {i < words.length - 1 ? " " : ""}
+          </span>
+        ))}
+      </h2>
+    </Scrub>
   );
 }
 
 export function HomePage() {
   return (
-    <SiteShell>
-        <Hero />
-        <RecordStrip />
+    <SiteShell className={cn(s.page, schibsted.variable, schibstedRupee.variable)}>
+      <HeroStage>
+        <h1 id="home-title" className={s.title}>
+          Leaving should be as easy as joining.{" "}
+          <span>TrapKiller spots the tricks, walks you to the exit, and waits for your yes.</span>
+        </h1>
+        <div className={s.actions}>
+          <a href="#try" className={s.primary}>
+            Try it on your text
+          </a>
+          <a href={EXTENSION} target="_blank" rel="noreferrer" className={s.secondary}>
+            Get the extension
+          </a>
+        </div>
+      </HeroStage>
 
-        <Section
-          id="detection"
-          label="01 / Detection"
-          title={
-            <>
-              The page says one thing.
-              <br />
-              The markup says another.
-            </>
-          }
-          copy="Manipulation is rarely a single lie. It is a layout, a default, a sentence that makes saying no feel unreasonable. TrapKiller marks the phrase, names the pattern, and shows the rule behind the call."
-          link={{ label: "Explore detection", href: "/detection" }}
-        >
-          <Reveal y={18}>
-            <DetectionStage />
-          </Reveal>
-          <FeatureRow features={DETECTION_FEATURES} />
-        </Section>
+      <Trail>
+        <section id="try" className={cn(s.wrap, s.section)}>
+          <Heading
+            claim="Got a suspicious offer?"
+            rest="Paste it here and see the tricks. No account, and the text stays in your browser."
+          />
+          <TextCheck />
+          <p className={s.after}>
+            Want this on the sites you use?{" "}
+            <a href={EXTENSION} target="_blank" rel="noreferrer" className={s.textLink}>
+              Get the extension
+            </a>
+            . In India, you can report a dark pattern to the{" "}
+            <a href="https://consumerhelpline.gov.in" target="_blank" rel="noreferrer" className={s.textLink}>
+              National Consumer Helpline
+            </a>{" "}
+            on 1915.
+          </p>
+        </section>
 
-        <Section
-          id="cancellation"
-          label="02 / Cancellation"
-          title={
-            <>
-              A maze built to exhaust you.
-              <br />
-              An agent that never tires.
-            </>
-          }
-          copy="The agent opens the account, follows the cancellation path, and handles the retention offers. It can click, type, scroll, and wait — nothing else. The final confirmation stays frozen until you approve it."
-          link={{ label: "Explore cancellation", href: "/cancellation" }}
-        >
-          <Reveal y={18}>
-            <ApprovalStage />
-          </Reveal>
-          <FeatureRow features={CANCELLATION_FEATURES} />
-        </Section>
-
-        <Section
-          id="audit"
-          label="03 / Audit"
-          title={
-            <>
-              Every click leaves
-              <br />
-              a receipt.
-            </>
-          }
-          copy="Events, findings, approvals, and outcomes are written as the agent works. Replay the decisions, not just the result — and keep a screenshot for the moments that matter."
-          link={{ label: "Explore the audit trail", href: "/audit" }}
-        >
-          <Reveal y={18}>
-            <AuditStage />
-          </Reveal>
-          <div className={s.stats}>
-            {[
-              ["100%", "of final clicks approved by a human"],
-              ["7 days", "of proof retention, then automatic cleanup"],
-              ["0", "plaintext passwords written to your account"],
-            ].map(([figure, copy]) => (
-              <div key={figure} className={s.stat}>
-                <p className={s.statFigure}>{figure}</p>
-                <p className={s.statCopy}>{copy}</p>
-              </div>
-            ))}
-          </div>
-        </Section>
-
-        <Section
-          id="patterns"
-          label="04 / Patterns"
-          title={
-            <>
-              Thirteen ways the web
-              <br />
-              pushes back.
-            </>
-          }
-          copy="The CCPA names thirteen categories of deceptive design. TrapKiller detects each one with a conservative ruleset, plus a server-side model for the ambiguous cases."
-          link={{ label: "Open the pattern library", href: "/patterns" }}
-        >
-          <div className={s.patternGrid}>
-            {PATTERNS.map((pattern, index) => (
-              <div key={pattern.name} className={s.patternRow}>
-                <span className={s.patternNum}>{String(index + 1).padStart(2, "0")}</span>
-                <div>
-                  <p className={s.patternName}>{pattern.name}</p>
-                  <p className={s.patternExample}>{pattern.example}</p>
-                </div>
-                <span className={s.patternTag}>{pattern.tag}</span>
-              </div>
-            ))}
-            <Link href="/patterns" className={cn(s.patternRow, s.patternCta)}>
-              <span className={s.patternNum}>↗</span>
+        <section id="private" className={cn(s.wrap, s.section)}>
+          <Heading
+            claim="It works where you are signed in."
+            rest="The extension cancels in your own tab, so we never need your login. Press Start and try to leave."
+          />
+          <OwnBrowser />
+          <div className={own.proofs}>
+            <div className={own.proof}>
               <div>
-                <p className={s.patternName}>See the full taxonomy</p>
-                <p className={s.patternExample}>How each category is detected, scored, and cited.</p>
-              </div>
-              <span className={s.patternTag}>Open library</span>
-            </Link>
-          </div>
-        </Section>
-
-        <section id="security" className={s.security}>
-          <div className={cn(s.container, s.securityInner)}>
-            <div className={s.securityGrid}>
-              <Reveal>
-                <p className={s.sectionLabel}>05 / Safety</p>
-                <h2 className={s.sectionTitle}>
-                  Powerful by design.
-                  <br />
-                  Limited on purpose.
-                </h2>
-                <p className={s.securityCopy}>
-                  The agent is deliberately narrow. Four actions, an SSRF firewall, and no secret retention — all
-                  visible in the source.
+                <h3>Personal details are hidden first</h3>
+                <p>
+                  Before a page reaches our AI, the emails, cards, phone numbers and names it recognises are covered. Type
+                  your own to see. This box runs in your browser.
                 </p>
-                <Link href="/security" className={s.sectionLink}>
-                  Read the safety model
-                  <ArrowUpRight size={13} strokeWidth={2} aria-hidden="true" />
-                </Link>
-
-                <div className={s.terminal} aria-label="Allowed and blocked agent actions">
-                  <div className={s.termRow}>
-                    <span className={s.termKey}>allow</span>
-                    <span className={s.allow}>click · type · scroll · wait</span>
-                  </div>
-                  <div className={s.termRow}>
-                    <span className={s.termKey}>blocked</span>
-                    <span className={s.deny}>purchase · subscribe · change_password</span>
-                  </div>
-                  <div className={s.termRow}>
-                    <span className={s.termKey}>logged</span>
-                    <span className={s.termComment}>every action, every approval</span>
-                  </div>
-                </div>
-              </Reveal>
-
-              <Reveal delay={0.08}>
-                <div className={s.guardrails}>
-                  {GUARDRAILS.map((guardrail) => {
-                    const Icon = guardrail.icon;
-                    return (
-                      <div key={guardrail.title} className={s.guardrail}>
-                        <Icon className={s.guardrailIcon} size={16} strokeWidth={1.9} aria-hidden="true" />
-                        <h3 className={s.guardrailTitle}>{guardrail.title}</h3>
-                        <p className={s.guardrailCopy}>{guardrail.copy}</p>
-                      </div>
-                    );
-                  })}
-                </div>
-              </Reveal>
+              </div>
+              <Redact />
             </div>
+            <div className={own.proof}>
+              <div>
+                <h3>There is no password to steal</h3>
+                <p>
+                  Sign in with your face, fingerprint or device PIN. If someone took our database, this is what they
+                  would find where a password usually is.
+                </p>
+              </div>
+              <dl className={own.theft}>
+                {RECORD_KEPT.map(([name, value]) => (
+                  <div key={name} data-none={value === "None" || undefined}>
+                    <dt>{name}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
+          <div className={s.linkRow}>
+            <a href={EXTENSION} target="_blank" rel="noreferrer" className={s.textLink}>
+              Get the extension
+            </a>
+            <Link href="/sign-in?new" className={s.textLink}>
+              Create an account with a passkey
+            </Link>
+            <Link href="/privacy" className={s.textLink}>
+              What we keep
+            </Link>
           </div>
         </section>
 
-        <Section
-          id="pricing"
-          label="06 / Pricing"
-          title={
-            <>
-              Pay for the exit,
-              <br />
-              not the trap.
-            </>
-          }
-          copy="Start free. Cancel what you need today with a one-time pass, or keep protection running month to month. Prices in INR."
-          link={{ label: "Compare plans", href: "/pricing" }}
-        >
-          <div className={s.pricingGrid}>
-            {PLANS.map((plan) => (
-              <div key={plan.name} className={cn(s.plan, plan.pro && s.planPro)}>
-                <div className={s.planTop}>
-                  <span className={s.planName}>{plan.name}</span>
-                  {plan.badge ? <span className={s.planBadge}>{plan.badge}</span> : null}
-                  {plan.pro ? <span className={s.planBadge}>Most popular</span> : null}
+        <section id="film" className={cn(s.wrap, s.section)}>
+          <Heading claim="Watch it find the exit." rest="One cancellation, start to finish, in 27 seconds." />
+          <Scrub className={s.tilt} from={1} to={0.3}>
+            <Film />
+          </Scrub>
+        </section>
+
+        <section className={cn(s.wrap, s.record)} aria-label="Why this exists">
+          {RECORD.map((item) => (
+            <div key={item.figure}>
+              <Scrub from={0.98} to={0.6}>
+                <Roll value={item.figure} />
+              </Scrub>
+              <p className={s.recordCopy}>{item.copy}</p>
+              <a href={item.href} target="_blank" rel="noreferrer" className={s.textLink}>
+                {item.source}
+              </a>
+            </div>
+          ))}
+        </section>
+
+        <section className={cn(s.wrap, s.section, s.layersSection)}>
+          <Layers />
+        </section>
+
+        <section id="detection" className={cn(s.wrap, s.section)}>
+          <Heading
+            claim="The page is steering you."
+            rest="TrapKiller marks the exact words, names the trick, and tells you why it works."
+          />
+          <Scrub className={s.drawer} from={0.9} to={0.3}>
+            <ScanStage />
+          </Scrub>
+          <Link href="/detection" className={s.textLink}>
+            How detection works
+          </Link>
+        </section>
+
+        <section id="cancellation" className={cn(s.wrap, s.section)}>
+          <Heading
+            claim="A maze built to tire you out."
+            rest="The agent walks it for you, and it does not get tired."
+          />
+          <Scrub className={s.bento} from={1} to={0.35}>
+            <div className={cn(s.cell, s.cellWide)}>
+              <Maze />
+              <p className={s.cellCopy}>
+                <strong>It knows a detour from an exit.</strong> Pause offers, “are you sure” screens and guilt-trip buttons are
+                read for what they are.
+              </p>
+            </div>
+
+            <div id="security" className={s.cell}>
+              <Once>
+                <ul className={s.verbs}>
+                  <li>Click</li>
+                  <li>Type</li>
+                  <li>Scroll</li>
+                  <li>Wait</li>
+                  <li>
+                    <s>Buy</s>
+                  </li>
+                  <li>
+                    <s>Subscribe</s>
+                  </li>
+                  <li>
+                    <s>Change password</s>
+                  </li>
+                </ul>
+              </Once>
+              <p className={s.cellCopy}>
+                <strong>Four actions.</strong> Purchases, new subscriptions and password changes are blocked.
+              </p>
+            </div>
+
+            <div id="audit" className={s.cell}>
+              <Once className={s.receiptSlot} amount={0.7}>
+                <div className={s.receipt}>
+                  <p className={s.receiptTitle}>StreamVault Premium</p>
+                  <ol>
+                    {RECEIPT.map(([event, actor]) => (
+                      <li key={event} data-you={actor === "You"}>
+                        <span>{event}</span>
+                        <span>{actor}</span>
+                      </li>
+                    ))}
+                  </ol>
                 </div>
+              </Once>
+              <p className={s.cellCopy}>
+                <strong>A receipt for every run.</strong> Who did what, in order, with a screenshot at the end.
+              </p>
+            </div>
+
+            <div className={cn(s.cell, s.cellWide)}>
+              <div className={s.reach}>
+                <div className={s.reachDevice}>
+                  <p>Your device</p>
+                  <ul>
+                    <li>Page checks</li>
+                    <li>Cancelling with the extension</li>
+                    <li>Everything you type</li>
+                  </ul>
+                </div>
+                <div className={s.reachGate} aria-hidden="true">
+                  <span>Only when you ask</span>
+                </div>
+                <div className={s.reachCloud}>
+                  <p>Our server</p>
+                  <ul>
+                    <li>Links you give the website scanner</li>
+                    <li>Button names, if you ask for help</li>
+                    <li>
+                      <s>Private networks</s>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+              <p className={s.cellCopy}>
+                <strong>The extension stays on your device.</strong> The scanner and agent on this website use a browser on
+                our server, and it is walled off from private networks.
+              </p>
+            </div>
+          </Scrub>
+          <div className={s.linkRow}>
+            <Link href="/cancellation" className={s.textLink}>
+              How cancellation works
+            </Link>
+            <Link href="/audit" className={s.textLink}>
+              The audit trail
+            </Link>
+            <Link href="/security" className={s.textLink}>
+              The safety model
+            </Link>
+          </div>
+        </section>
+
+        <section id="patterns" className={cn(s.wrap, s.section)}>
+          <Heading claim="Thirteen tricks to know by name." rest="Pick one to see how it sounds on a real page." />
+          <Scrub className={s.gather} from={0.95} to={0.45}>
+            <PatternIndex />
+          </Scrub>
+          <Link href="/patterns" className={s.textLink}>
+            Open the pattern library
+          </Link>
+        </section>
+
+        <section id="pricing" className={cn(s.wrap, s.section)}>
+          <Heading claim="Pay for the exit, not the trap." rest="Scanning is free. The Day Pass ends on its own." />
+          <Scrub className={s.plans} from={0.95} to={0.4}>
+            {PLANS.map((plan, i) => (
+              <div key={plan.name} className={s.plan} data-lead={plan.lead} style={place(i, PLANS.length)}>
+                <h3 className={s.planName}>{plan.name}</h3>
                 <p className={s.planPrice}>
-                  {plan.price}
-                  <span className={s.planPer}>{plan.per}</span>
+                  {plan.price} <span>{plan.per}</span>
                 </p>
                 <p className={s.planDesc}>{plan.desc}</p>
-                <ul className={s.planList}>
+                <ul>
                   {plan.features.map((feature) => (
-                    <li key={feature} className={s.planItem}>
-                      <Check className={s.planCheck} size={11} strokeWidth={2.4} aria-hidden="true" />
+                    <li key={feature}>
+                      <Check size={14} strokeWidth={2.2} aria-hidden="true" />
                       {feature}
                     </li>
                   ))}
                 </ul>
-                <Link
-                  href={plan.href}
-                  className={cn(s.planCta, plan.pro && s.planCtaPrimary)}
-                >
+                <Link href={plan.href} className={plan.lead ? s.primary : s.secondary}>
                   {plan.cta}
                 </Link>
               </div>
             ))}
-          </div>
-        </Section>
+          </Scrub>
+        </section>
 
-        <section className={s.section}>
-          <div className={s.container}>
-            <div className={s.sectionHead}>
-              <Reveal>
-                <p className={s.sectionLabel}>07 / Questions</p>
-                <h2 className={s.sectionTitle}>
-                  Answers, before
-                  <br />
-                  you start.
-                </h2>
-              </Reveal>
-              <Reveal delay={0.08}>
-                <p className={s.sectionCopy}>
-                  The short version: the agent does the work, you keep the final call, and the evidence stays
-                  reviewable.
-                </p>
-                <Link href="/detection" className={s.sectionLink}>
-                  See how detection works
-                  <ArrowUpRight size={13} strokeWidth={2} aria-hidden="true" />
-                </Link>
-              </Reveal>
-            </div>
-
-            <div className={s.faqList}>
-              {FAQ.map((item) => (
-                <details key={item.q} className={s.faqItem}>
-                  <summary className={s.faqSummary}>
-                    {item.q}
-                    <span className={s.faqPlus} aria-hidden="true">
-                      <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                        <path d="M6 1v10M1 6h10" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-                      </svg>
-                    </span>
-                  </summary>
-                  <p className={s.faqAnswer}>{item.a}</p>
-                </details>
-              ))}
-            </div>
+        <section className={cn(s.wrap, s.section, s.faq)}>
+          <h2 className={s.heading}>Before you start</h2>
+          <div>
+            {FAQ.map((item) => (
+              <details key={item.q} className={s.question}>
+                <summary>{item.q}</summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
           </div>
         </section>
 
-        <PageCTA
-          title="The exit should be as easy to find as the sign-up."
-          copy="Start with a scan. Keep the evidence. Cancel on your terms."
-          actions={
-            <>
-              <Link href="/dashboard" className={s.btnPrimary}>
+        <section className={s.close}>
+          <Taut />
+          <div className={s.wrap}>
+            <Scrub from={0.85} to={0.5}>
+              <h2 className={s.closeTitle} aria-label="Find the way out.">
+                {["Find", "the", "way", "out."].map((word, w) => (
+                  <span key={word} className={s.dropWord} aria-hidden="true">
+                    {[...word].map((letter, i) => (
+                      <span key={i} style={place([0, 4, 7, 10][w] + i, 14)}>
+                        {letter}
+                      </span>
+                    ))}
+                  </span>
+                ))}
+              </h2>
+            </Scrub>
+            <div className={s.actions}>
+              <Link href="/dashboard" className={s.primary}>
                 Open TrapKiller
-                <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
               </Link>
-              <a href={EXTENSION} target="_blank" rel="noreferrer" className={s.btnGhost}>
-                Install from source
-                <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
+              <a href={EXTENSION} target="_blank" rel="noreferrer" className={s.secondary}>
+                Get the extension
               </a>
-            </>
-          }
-        />
+            </div>
+          </div>
+        </section>
+      </Trail>
     </SiteShell>
   );
 }

@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { HomePage } from "@/components/home/HomePage";
 
 export const metadata: Metadata = {
-  title: "TrapKiller — Leaving should be as easy as joining",
+  title: "TrapKiller: leaving should be as easy as joining",
   description:
-    "TrapKiller reads the page for manipulative design, walks the cancellation maze in a real browser, and freezes before the final click. You approve. It acts.",
+    "TrapKiller spots the tricks on a page, walks the cancellation in a real browser, and stops before the final click until you approve it.",
 };
 
 export default function LandingPage() {
