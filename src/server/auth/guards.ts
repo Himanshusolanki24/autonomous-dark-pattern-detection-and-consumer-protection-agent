@@ -7,7 +7,6 @@ export {
   requireUser,
   getCurrentUser,
   authRequired,
-  demoLoginEnabled,
   publicAuthConfig,
   issueSession,
   attachSessionCookies,

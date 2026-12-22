@@ -20,6 +20,8 @@ export interface SessionClaims {
   email: string;
   name: string | null;
   ver: number;
+  /** When the token was issued, in seconds. Set by verifySessionToken. */
+  iat?: number;
 }
 
 let cachedSecret: Uint8Array | null = null;
@@ -108,5 +110,6 @@ function claimsFromPayload(payload: JWTPayload): SessionClaims | null {
     email: payload.email,
     name: typeof payload.name === "string" ? payload.name : null,
     ver: payload.ver,
+    iat: payload.iat,
   };
 }

@@ -120,9 +120,10 @@ export interface Database {
           email: string;
           name: string | null;
           avatar_url: string | null;
-          password_hash: string;
-          password_salt: string;
-          password_params: string;
+          password_hash: string | null;
+          password_salt: string | null;
+          password_params: string | null;
+          recovery_hash: string | null;
           token_version: number;
           created_at: string;
           updated_at: string;
@@ -132,9 +133,10 @@ export interface Database {
           email: string;
           name?: string | null;
           avatar_url?: string | null;
-          password_hash: string;
-          password_salt: string;
-          password_params: string;
+          password_hash?: string | null;
+          password_salt?: string | null;
+          password_params?: string | null;
+          recovery_hash?: string | null;
           token_version?: number;
           created_at?: string;
           updated_at?: string;
@@ -144,12 +146,82 @@ export interface Database {
           email?: string;
           name?: string | null;
           avatar_url?: string | null;
-          password_hash?: string;
-          password_salt?: string;
-          password_params?: string;
+          password_hash?: string | null;
+          password_salt?: string | null;
+          password_params?: string | null;
+          recovery_hash?: string | null;
           token_version?: number;
           created_at?: string;
           updated_at?: string;
+        };
+        Relationships: [];
+      };
+      passkeys: {
+        Row: {
+          id: string;
+          user_id: string;
+          public_key: string;
+          counter: number;
+          transports: string[];
+          name: string;
+          synced: boolean;
+          created_at: string;
+          last_used_at: string | null;
+        };
+        Insert: {
+          id: string;
+          user_id: string;
+          public_key: string;
+          counter?: number;
+          transports?: string[];
+          name: string;
+          synced?: boolean;
+          created_at?: string;
+          last_used_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          public_key?: string;
+          counter?: number;
+          transports?: string[];
+          name?: string;
+          synced?: boolean;
+          created_at?: string;
+          last_used_at?: string | null;
+        };
+        Relationships: [];
+      };
+      passkey_challenges: {
+        Row: {
+          id: string;
+          purpose: "signup" | "add" | "signin" | "confirm";
+          challenge: string;
+          user_id: string | null;
+          email: string | null;
+          name: string | null;
+          expires_at: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          purpose: "signup" | "add" | "signin" | "confirm";
+          challenge: string;
+          user_id?: string | null;
+          email?: string | null;
+          name?: string | null;
+          expires_at: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          purpose?: "signup" | "add" | "signin" | "confirm";
+          challenge?: string;
+          user_id?: string | null;
+          email?: string | null;
+          name?: string | null;
+          expires_at?: string;
+          created_at?: string;
         };
         Relationships: [];
       };

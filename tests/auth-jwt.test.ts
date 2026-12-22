@@ -38,6 +38,7 @@ describe("session tokens", () => {
       email: "person@example.com",
       name: "Person",
       ver: 3,
+      iat: expect.any(Number),
     });
   });
 
