@@ -1,11 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Network, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { api } from "@/lib/api";
 import { forceLayout } from "@/lib/graph-layout";
 import { cn } from "@/lib/utils";
-import { PageHeader } from "@/components/ui/case";
+import { Button } from "@/components/ui/button";
+import { EmptyPanel, MemoryOff, PageHeader } from "@/components/ui/case";
 import { Skeleton } from "@/components/ui/skeleton";
 
 // ── Types & look ──────────────────────────────────────────────────────────────
@@ -86,7 +87,7 @@ function Details({
   return (
     <div className="space-y-4">
       <div>
-        <span className="inline-flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-zinc-400">
+        <span className="inline-flex items-center gap-1.5 text-[13px] text-zinc-400">
           <span className="h-2.5 w-2.5 rounded-full" style={{ background: k.color, boxShadow: `0 0 0 1px ${k.ring}` }} />
           {node.label}
         </span>
@@ -96,14 +97,14 @@ function Details({
       <dl className="space-y-2 rounded-xl border border-border bg-zinc-50/60 p-3">
         {Object.entries(node.props).map(([key, value]) => (
           <div key={key}>
-            <dt className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-zinc-400">{key}</dt>
-            <dd className="break-words text-[12.5px] leading-5 text-zinc-700">{str(value)}</dd>
+            <dt className=" text-[13px] text-zinc-400">{key}</dt>
+            <dd className="break-words text-[14.5px] leading-5 text-zinc-700">{str(value)}</dd>
           </div>
         ))}
       </dl>
 
       <div>
-        <p className="eyebrow mb-2 text-[9.5px]">
+        <p className="font-medium text-zinc-500 mb-2 text-[13px]">
           {connections.length} connection{connections.length === 1 ? "" : "s"}
         </p>
         <ul className="space-y-1.5">
@@ -113,16 +114,16 @@ function Details({
                 onClick={() => onSelect(other.id)}
                 className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-left transition-colors hover:border-border-strong hover:bg-zinc-50 focus-visible:outline-none"
               >
-                <span className="font-mono text-[9.5px] uppercase tracking-wide text-zinc-400">
+                <span className=" text-[13px] tracking-wide text-zinc-400">
                   {out ? "→" : "←"} {REL_TEXT[link.type] ?? link.type.toLowerCase()}
                 </span>
-                <span className="block break-words text-[12.5px] font-medium leading-5 text-zinc-800">
+                <span className="block break-words text-[14.5px] font-medium leading-5 text-zinc-800">
                   {clip(kind(other.label).name(other.props), 80)}
                 </span>
                 {Object.entries(link.props)
                   .filter(([key]) => key !== "lastSeen")
                   .map(([key, value]) => (
-                    <span key={key} className="block break-words text-[11px] leading-4 text-zinc-500">
+                    <span key={key} className="block break-words text-[13.5px] leading-4 text-zinc-500">
                       {key}: {clip(str(value), 90)}
                     </span>
                   ))}
@@ -222,7 +223,7 @@ export default function GraphPage() {
         x: spot.x,
         y: spot.y,
         anchor: spot.anchor,
-        cls: n.label === "Indicator" ? "fill-zinc-600 text-[11px]" : "fill-zinc-800 text-[11px] font-medium",
+        cls: n.label === "Indicator" ? "fill-zinc-600 text-[13.5px]" : "fill-zinc-800 text-[13.5px] font-medium",
       });
     }
 
@@ -236,43 +237,30 @@ export default function GraphPage() {
       const box = { x: (a.x + b.x) / 2 - w / 2, y: (a.y + b.y) / 2 - 8, w, h: 14 };
       if (!inside(box) || taken.some((t) => hit(box, t))) return;
       taken.push(box);
-      out.push({ key: `l${i}`, text, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + 3, anchor: "middle", cls: "fill-brand font-mono text-[10px]" });
+      out.push({ key: `l${i}`, text, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + 3, anchor: "middle", cls: "fill-brand text-[13px]" });
     });
     return out;
   }, [nodes, links, pos, active, near, radius]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3.5">
       <PageHeader
-        eyebrow="Memory"
-        title="Knowledge graph"
-        lede="Everything the agents have verified and remembered: the sites they visited, the dark patterns found there, the exact words that proved it, and the clicks that worked."
+        title="Pattern map"
+        lede="Sites the agent visited, the tricks it found there, and the clicks that worked."
       >
-        <button
-          onClick={load}
-          className="flex items-center gap-2 rounded-lg border border-border bg-surface px-3 py-1.5 text-[12px] font-medium text-zinc-600 transition-colors hover:bg-zinc-50 focus-visible:outline-none"
-        >
-          <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-          Refresh
-        </button>
+        <Button variant="outline" onClick={() => void load()}>
+          <RefreshCw className="h-4 w-4" aria-hidden="true" /> Refresh
+        </Button>
       </PageHeader>
 
       {error ? (
-        <Empty title="Couldn't load the graph" body={error} />
+        <EmptyPanel title="The map did not load">{error}</EmptyPanel>
       ) : data === null ? (
         <Skeleton className="h-[520px] w-full rounded-2xl" />
-      ) : data.status === "off" ? (
-        <Empty
-          title="The knowledge graph is switched off"
-          body="Set NEO4J_URI, NEO4J_USERNAME and NEO4J_PASSWORD in .env.local, run npm run graph:seed, then restart the server."
-        />
-      ) : data.status === "down" ? (
-        <Empty
-          title="Can't reach Neo4j"
-          body="The database didn't answer. A free Aura instance pauses when unused — resume it at console.neo4j.io, then refresh."
-        />
+      ) : data.status !== "ok" ? (
+        <MemoryOff asleep={data.status === "down"} />
       ) : data.nodes.length === 0 ? (
-        <Empty title="The graph is empty" body="Run npm run graph:seed, then scan a page or start an agent run." />
+        <EmptyPanel title="Nothing on the map yet">Check a page or start a run, and it is added here.</EmptyPanel>
       ) : (
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="panel overflow-hidden">
@@ -295,7 +283,7 @@ export default function GraphPage() {
                       });
                     }}
                     className={cn(
-                      "flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10.5px] font-medium transition-colors focus-visible:outline-none",
+                      "flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[13px] font-medium transition-colors focus-visible:outline-none",
                       on ? "border-border bg-surface text-zinc-700" : "border-transparent bg-transparent text-zinc-400 line-through"
                     )}
                   >
@@ -304,7 +292,7 @@ export default function GraphPage() {
                       style={{ background: on ? k.color : "transparent", boxShadow: `0 0 0 1px ${k.ring}` }}
                     />
                     {k.plural}
-                    <span className="font-mono tabular-nums text-zinc-400">{count}</span>
+                    <span className=" text-zinc-400">{count}</span>
                   </button>
                 );
               })}
@@ -395,10 +383,10 @@ export default function GraphPage() {
             {selectedNode ? (
               <Details node={selectedNode} links={links} byId={byId} onSelect={setSelected} />
             ) : (
-              <div className="space-y-3 text-[12.5px] leading-5 text-zinc-600">
+              <div className="space-y-3 text-[14.5px] leading-5 text-zinc-600">
                 <div>
-                  <p className="eyebrow text-[9.5px]">Inspector</p>
-                  <p className="font-display mt-1.5 text-[17px] font-semibold text-foreground">
+                  <p className="font-medium text-zinc-500 text-[13px]">Inspector</p>
+                  <p className="font-display mt-1.5 text-[18px] font-semibold text-foreground">
                     {nodes.length} nodes · {links.length} relationships
                   </p>
                 </div>
@@ -409,7 +397,7 @@ export default function GraphPage() {
                   An <b className="font-semibold text-zinc-800">agent run</b> records the <b className="font-semibold text-zinc-800">clicks</b> it
                   made, so later runs can reuse the ones that led to a verified result.
                 </p>
-                <p className="border-t border-border pt-3 font-mono text-[9.5px] uppercase tracking-[0.1em] text-zinc-400">
+                <p className="border-t border-border pt-3 text-[13px] text-zinc-400">
                   Use the legend to hide a type of node.
                 </p>
               </div>
@@ -417,20 +405,6 @@ export default function GraphPage() {
           </aside>
         </div>
       )}
-    </div>
-  );
-}
-
-function Empty({ title, body }: { title: string; body: string }) {
-  return (
-    <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border-strong bg-zinc-50/50 px-6 py-16 text-center">
-      <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-border bg-surface text-zinc-300 shadow-card" aria-hidden="true">
-        <Network className="h-5 w-5" />
-      </span>
-      <div>
-        <p className="text-[13.5px] font-semibold text-zinc-700">{title}</p>
-        <p className="mx-auto mt-1 max-w-md text-[12px] leading-5 text-zinc-400">{body}</p>
-      </div>
     </div>
   );
 }

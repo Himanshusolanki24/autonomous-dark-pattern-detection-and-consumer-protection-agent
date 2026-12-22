@@ -87,11 +87,11 @@ export function EvidenceDrawer({ isOpen, onClose, pattern, onViewEvidence }: Evi
                   <AlertTriangle className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="eyebrow text-[9.5px]">Evidence</p>
-                  <h2 id="evidence-title" className="font-display mt-0.5 text-[17px] font-semibold leading-snug">
+                  <p className="font-medium text-zinc-500 text-[13px]">Evidence</p>
+                  <h2 id="evidence-title" className="font-display mt-0.5 text-[18px] font-semibold leading-snug">
                     {PATTERN_LABELS[pattern.type] ?? pattern.type}
                   </h2>
-                  <p className="mt-0.5 text-[11.5px] text-zinc-500">Potential dark pattern detected</p>
+                  <p className="mt-0.5 text-[13.5px] text-zinc-500">Potential dark pattern detected</p>
                 </div>
               </div>
               <button
@@ -106,17 +106,17 @@ export function EvidenceDrawer({ isOpen, onClose, pattern, onViewEvidence }: Evi
             <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="eyebrow text-[9.5px]">Confidence</p>
+                  <p className="font-medium text-zinc-500 text-[13px]">Confidence</p>
                   <ConfidenceBar confidence={pattern.confidence} className="mt-1.5" />
-                  <p className="mt-1 text-[11.5px] text-zinc-500">
+                  <p className="mt-1 text-[13.5px] text-zinc-500">
                     {CONFIDENCE_TIER_LABEL[confidenceTier(pattern.confidence)]} confidence
                   </p>
                 </div>
                 <div>
-                  <p className="eyebrow text-[9.5px]">Risk</p>
+                  <p className="font-medium text-zinc-500 text-[13px]">Risk</p>
                   <span
                     className={cn(
-                      "mt-1.5 inline-flex rounded-full border px-2.5 py-0.5 text-[10.5px] font-semibold capitalize",
+                      "mt-1.5 inline-flex rounded-full border px-2.5 py-0.5 text-[13px] font-semibold capitalize",
                       SEVERITY_TONE[pattern.severity] ?? SEVERITY_TONE.low
                     )}
                   >
@@ -126,35 +126,35 @@ export function EvidenceDrawer({ isOpen, onClose, pattern, onViewEvidence }: Evi
               </div>
 
               <div>
-                <p className="eyebrow text-[9.5px]">Why flagged</p>
-                <blockquote className="mt-1.5 rounded-r-lg border-l-2 border-marker bg-marker/10 py-2 pl-3 pr-2 text-[13px] leading-relaxed text-zinc-700">
+                <p className="font-medium text-zinc-500 text-[13px]">Why flagged</p>
+                <blockquote className="mt-1.5 rounded-r-lg border-l-2 border-marker bg-marker/10 py-2 pl-3 pr-2 text-[15px] leading-relaxed text-zinc-700">
                   {pattern.explanation}
                 </blockquote>
               </div>
 
               <div>
-                <p className="eyebrow text-[9.5px]">Visible text</p>
-                <p className="mt-1 break-all font-mono text-[12px] leading-5 text-zinc-700">{pattern.element}</p>
+                <p className="font-medium text-zinc-500 text-[13px]">Visible text</p>
+                <p className="mt-1 break-all text-[14px] leading-5 text-zinc-700">{pattern.element}</p>
               </div>
 
               {pattern.element && (
                 <div>
-                  <p className="eyebrow text-[9.5px]">Affected element</p>
-                  <p className="mt-1 text-[12.5px] leading-5 text-zinc-600">{pattern.element}</p>
+                  <p className="font-medium text-zinc-500 text-[13px]">Affected element</p>
+                  <p className="mt-1 text-[14.5px] leading-5 text-zinc-600">{pattern.element}</p>
                 </div>
               )}
 
               <div>
-                <p className="eyebrow text-[9.5px]">Source</p>
-                <p className="mt-1 text-[12.5px] text-zinc-500">DOM / visible text</p>
+                <p className="font-medium text-zinc-500 text-[13px]">Source</p>
+                <p className="mt-1 text-[14.5px] text-zinc-500">DOM / visible text</p>
               </div>
 
               {pattern.feedback && (
                 <div className="rounded-xl border border-border bg-zinc-50/70 p-3.5">
-                  <p className="text-[13px] font-semibold text-foreground">Is this really a dark pattern?</p>
-                  <p className="mt-0.5 text-[11.5px] text-zinc-500">Your answer teaches the agent.</p>
+                  <p className="text-[15px] font-semibold text-foreground">Is this really a dark pattern?</p>
+                  <p className="mt-0.5 text-[13.5px] text-zinc-500">Your answer teaches the agent.</p>
                   {rating ? (
-                    <p className="mt-2 text-[12.5px] leading-5 text-zinc-700" role="status">
+                    <p className="mt-2 text-[14.5px] leading-5 text-zinc-700" role="status">
                       {rating}
                     </p>
                   ) : (

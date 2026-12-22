@@ -69,6 +69,8 @@ export interface DarkPattern {
 }
 
 export interface CancellationTask {
+  /** The run behind this task, for opening it in the agent view. */
+  sessionId?: string | null;
   id: string;
   service: string;
   plan: string;

@@ -15,7 +15,6 @@ export interface TinyFishCall {
 
 export interface TinyFishStatus {
   enabled: boolean;
-  demoUrl: string | null;
 }
 
 export interface SearchHit {

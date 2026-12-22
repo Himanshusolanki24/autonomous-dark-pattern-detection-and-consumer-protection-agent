@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { GraduationCap, RefreshCw, ThumbsDown, ThumbsUp } from "lucide-react";
+import { RefreshCw, ThumbsDown, ThumbsUp } from "lucide-react";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Marker, PageHeader, Stat } from "@/components/ui/case";
+import { Marker, MemoryOff, PageHeader, Stat } from "@/components/ui/case";
 import { Skeleton } from "@/components/ui/skeleton";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -30,13 +30,13 @@ function Score({ value, threshold, yes, no }: { value: number; threshold: number
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium",
+        "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[13.5px] font-medium",
         tone === "good" && "bg-success-soft text-emerald-700",
         tone === "bad" && "bg-danger-soft text-red-700",
         tone === "unsure" && "bg-zinc-100 text-zinc-600"
       )}
     >
-      <span className="font-mono tabular-nums">{value > 0 ? "+" : ""}{value.toFixed(2)}</span>
+      <span className="">{value > 0 ? "+" : ""}{value.toFixed(2)}</span>
       {tone === "good" ? yes : tone === "bad" ? no : "Not sure yet"}
     </span>
   );
@@ -46,7 +46,7 @@ function Section({ title, hint, children }: { title: string; hint: string; child
   return (
     <section>
       <h2 className="font-display text-[16px] font-semibold text-foreground">{title}</h2>
-      <p className="mt-1 max-w-2xl text-[12px] leading-5 text-zinc-500">{hint}</p>
+      <p className="mt-1 max-w-2xl text-[14px] leading-5 text-zinc-500">{hint}</p>
       <div className="mt-3">{children}</div>
     </section>
   );
@@ -54,7 +54,7 @@ function Section({ title, hint, children }: { title: string; hint: string; child
 
 function Nothing({ children }: { children: React.ReactNode }) {
   return (
-    <p className="rounded-xl border border-dashed border-border-strong bg-zinc-50/60 px-4 py-6 text-center text-[12.5px] text-zinc-500">
+    <p className="rounded-2xl bg-zinc-50 px-4 py-6 text-center text-[14.5px] text-zinc-500">
       {children}
     </p>
   );
@@ -114,21 +114,16 @@ export default function LearningPage() {
   return (
     <div className="max-w-5xl space-y-8">
       <PageHeader
-        eyebrow="Feedback loop"
-        title="Learning"
-        lede="The agent learns from rewards. Your verdict on a finding teaches it which wording is a real trick. A cancellation that is verified on the page teaches it which clicks work."
+        title="Teach it"
+        lede="Say whether a finding was right. The agent uses your answers, and the cancellations that worked, next time."
       >
-        <button
-          onClick={() => void load()}
-          className="flex items-center gap-2 rounded-lg border border-border bg-surface px-3 py-1.5 text-[12px] font-medium text-zinc-600 transition-colors hover:bg-zinc-50 focus-visible:outline-none"
-        >
-          <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-          Refresh
-        </button>
+        <Button variant="outline" onClick={() => void load()}>
+          <RefreshCw className="h-4 w-4" aria-hidden="true" /> Refresh
+        </Button>
       </PageHeader>
 
       {error && (
-        <p role="alert" className="rounded-xl border border-red-200 bg-danger-soft px-4 py-3 text-[13px] text-red-700">
+        <p role="alert" className="rounded-xl border border-red-200 bg-danger-soft px-4 py-3 text-[15px] text-red-700">
           {error}
         </p>
       )}
@@ -136,17 +131,7 @@ export default function LearningPage() {
       {data === null ? (
         !error && <Skeleton className="h-[420px] w-full rounded-2xl" />
       ) : data.status !== "ok" ? (
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border-strong bg-zinc-50/50 px-6 py-16 text-center">
-          <GraduationCap className="h-6 w-6 text-zinc-300" aria-hidden="true" />
-          <p className="text-[13.5px] font-semibold text-zinc-700">
-            {data.status === "off" ? "Learning is switched off" : "Can't reach Neo4j"}
-          </p>
-          <p className="max-w-md text-[12px] leading-5 text-zinc-400">
-            {data.status === "off"
-              ? "What the agent learns is stored in the knowledge graph. Set the NEO4J_ variables in .env.local and restart the server."
-              : "A free Aura instance pauses when unused — resume it at console.neo4j.io, then refresh."}
-          </p>
-        </div>
+        <MemoryOff asleep={data.status === "down"} />
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -170,11 +155,11 @@ export default function LearningPage() {
                     className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3 shadow-card"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="text-[12px] font-medium text-zinc-500">
+                      <p className="text-[14px] font-medium text-zinc-500">
                         {f.label}
                         {f.sites.length > 0 && <span className="font-normal text-zinc-400"> · seen on {f.sites.join(", ")}</span>}
                       </p>
-                      <p className="mt-1 break-words text-[15px] leading-6 text-foreground">
+                      <p className="mt-1 break-words text-[16px] leading-6 text-foreground">
                         <Marker>“{f.phrase}”</Marker>
                       </p>
                     </div>
@@ -199,10 +184,10 @@ export default function LearningPage() {
                     className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3 shadow-card"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="text-[12px] font-medium text-zinc-500">
+                      <p className="text-[14px] font-medium text-zinc-500">
                         {f.label} · {f.votes} verdict{f.votes === 1 ? "" : "s"}
                       </p>
-                      <p className="mt-0.5 break-words text-[14px] leading-6 text-zinc-800">“{f.phrase}”</p>
+                      <p className="mt-0.5 break-words text-[15.5px] leading-6 text-zinc-800">“{f.phrase}”</p>
                     </div>
                     <Score value={f.value ?? 0} threshold={t} yes="Flags it" no="Ignores it" />
                     <VoteButtons busy={busy === keyOf(f)} onVote={(c) => vote(f, c)} />
@@ -217,7 +202,7 @@ export default function LearningPage() {
             hint="Every click in a run gets +1 when the cancellation is verified on the page and −1 when the run fails. On each page the agent picks the click with the best score."
           >
             {data.clicks.length === 0 ? (
-              <Nothing>No scored clicks yet. Run a cancellation on the demo site to see this fill in.</Nothing>
+              <Nothing>No scored clicks yet. They appear after your first cancellation.</Nothing>
             ) : (
               <ul className="space-y-2">
                 {data.clicks.map((c) => (
@@ -226,13 +211,13 @@ export default function LearningPage() {
                     className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3 shadow-card"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="break-all font-mono text-[11px] text-zinc-400">
+                      <p className="break-all text-[13.5px] text-zinc-400">
                         {c.host}
                         {c.path}
                       </p>
-                      <p className="mt-0.5 break-words text-[14px] font-medium leading-6 text-zinc-800">Click “{c.label}”</p>
+                      <p className="mt-0.5 break-words text-[15.5px] font-medium leading-6 text-zinc-800">Click “{c.label}”</p>
                     </div>
-                    <span className="text-[12px] text-zinc-500">
+                    <span className="text-[14px] text-zinc-500">
                       {c.runs} run{c.runs === 1 ? "" : "s"}
                     </span>
                     <Score value={c.value} threshold={t} yes="Prefers it" no="Avoids it" />
@@ -242,7 +227,7 @@ export default function LearningPage() {
             )}
           </Section>
 
-          <p className="text-[12px] text-zinc-400">
+          <p className="text-[14px] text-zinc-400">
             Runs so far: {runCount("verified")} verified, {runCount("unverified")} ended without proof,{" "}
             {runCount("failed")} failed.
           </p>
