@@ -5,8 +5,9 @@
 // (set once in AppShell) and CSS fallbacks.
 
 import { useRef, useState } from "react";
-import { motion, useReducedMotion, useScroll, useSpring, type Variants } from "framer-motion";
+import { motion, useScroll, useSpring, type Variants } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { useReducedMotion } from "./use-reduced-motion";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -27,6 +28,7 @@ export function Reveal({
   const reduce = useReducedMotion();
   return (
     <motion.div
+      key={reduce ? "still" : "moving"}
       className={className}
       initial={reduce ? false : { opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -60,6 +62,7 @@ export function Stagger({
   const reduce = useReducedMotion();
   return (
     <motion.div
+      key={reduce ? "still" : "moving"}
       className={className}
       variants={container}
       initial={reduce ? false : "hidden"}
@@ -167,6 +170,7 @@ export function DrawLine({ className }: { className?: string }) {
   const reduce = useReducedMotion();
   return (
     <motion.div
+      key={reduce ? "still" : "moving"}
       aria-hidden="true"
       className={cn("h-px w-full origin-left bg-gradient-to-r from-brand via-signal/50 to-transparent", className)}
       initial={reduce ? false : { scaleX: 0 }}

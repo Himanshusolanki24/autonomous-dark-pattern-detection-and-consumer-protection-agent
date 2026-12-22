@@ -6,14 +6,14 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-semibold transition-[color,background-color,border-color,transform,box-shadow] duration-200 active:scale-[0.975] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-[15px] font-semibold transition-[color,background-color,border-color,transform,box-shadow] duration-200 active:scale-[0.975] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-foreground text-background shadow-sm hover:bg-foreground/90",
+        default: "bg-marker text-[#1a1400] hover:bg-[#ffe07a]",
         destructive: "bg-[#b4232a] text-white shadow-sm hover:bg-[#9a1d24]",
         outline:
-          "border border-border-strong bg-surface text-foreground shadow-[0_1px_2px_rgba(16,24,40,0.04)] hover:border-zinc-400 hover:bg-zinc-50",
+          "bg-[#2a2e36] text-foreground hover:bg-[#363b45]",
         ghost: "text-foreground hover:bg-zinc-100",
         secondary: "bg-zinc-100 text-foreground hover:bg-zinc-200",
         success: "bg-[#0b7a5c] text-white shadow-sm hover:bg-[#096a50]",
@@ -22,8 +22,8 @@ const buttonVariants = cva(
       },
       size: {
         default: "h-10 px-4",
-        sm: "h-8 px-3 text-xs",
-        lg: "h-12 px-6 text-[15px]",
+        sm: "h-9 px-4 text-[14px]",
+        lg: "h-12 px-6 text-[16px]",
         icon: "h-10 w-10",
         iconSm: "h-8 w-8",
       },
