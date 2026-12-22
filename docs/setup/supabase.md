@@ -37,6 +37,7 @@ Files:
 | `004_functions_triggers.sql` | `handle_new_user`, `set_updated_at`, approval expiry, Realtime publication |
 | `005_storage.sql` | Private `agent-proofs` bucket + retention |
 | `007_proof_retention.sql` | Age-based proof deletion (matches the daily Vercel cron) |
+| `008_passkeys.sql` | Passkeys, recovery codes, accounts without a password |
 | `seed.sql` | Demo records (optional) |
 
 ## 3. Regenerate TypeScript types after any schema change

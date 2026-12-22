@@ -15,6 +15,7 @@ next-env.d.ts
 
 # runtime output
 /.proofs/
+/.trapkiller/
 /coverage/
 /test-results/
 /playwright-report/
