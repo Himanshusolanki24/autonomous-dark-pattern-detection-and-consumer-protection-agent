@@ -11,7 +11,6 @@ export const metadata: Metadata = {
 };
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
-  // Production requires an account. Local development keeps the zero-setup demo.
   if (authRequired()) {
     const user = await getCurrentUser();
     if (!user) redirect("/sign-in");

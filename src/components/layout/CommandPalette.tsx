@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowUp, ArrowDown, Bot, CornerDownLeft, Search } from "lucide-react";
+import { ArrowUp, ArrowDown, CornerDownLeft, Search } from "lucide-react";
 import { NAV_SECTIONS } from "@/lib/navigation";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
@@ -14,16 +14,6 @@ interface PaletteItem {
   description?: string;
   icon: React.ComponentType<{ className?: string }>;
 }
-
-const ACTIONS: PaletteItem[] = [
-  {
-    href: "/demo",
-    label: "Run the live demo",
-    section: "Action",
-    description: "Walk through a full cancellation",
-    icon: Bot,
-  },
-];
 
 export function CommandPalette({
   open,
@@ -42,12 +32,7 @@ export function CommandPalette({
     onOpenChange(v);
   };
 
-  const items: PaletteItem[] = [
-    ...NAV_SECTIONS.flatMap((s) =>
-      s.items.map((i) => ({ ...i, section: s.title }))
-    ),
-    ...ACTIONS,
-  ];
+  const items: PaletteItem[] = NAV_SECTIONS.flatMap((s) => s.items.map((i) => ({ ...i, section: s.title })));
 
   const q = query.trim().toLowerCase();
   const filtered = items.filter(
@@ -80,7 +65,7 @@ export function CommandPalette({
             value={query}
             onChange={(e) => updateQuery(e.target.value)}
             placeholder="Jump to a page or action…"
-            className="min-w-0 flex-1 bg-transparent text-sm text-foreground placeholder:text-zinc-400 focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent text-[15px] text-foreground placeholder:text-zinc-400 focus:outline-none"
             aria-label="Command palette search"
             role="combobox"
             aria-expanded="true"
@@ -99,14 +84,14 @@ export function CommandPalette({
               }
             }}
           />
-          <kbd className="rounded-md border border-border bg-muted px-1.5 py-0.5 font-sans text-[10px] text-zinc-500">
+          <kbd className="rounded-md border border-border bg-muted px-1.5 py-0.5 font-sans text-[13px] text-zinc-500">
             esc
           </kbd>
         </div>
 
         <div id="palette-results" className="max-h-[344px] overflow-y-auto p-2">
           {filtered.length === 0 && (
-            <p className="px-3 py-8 text-center text-sm text-muted-foreground">
+            <p className="px-3 py-8 text-center text-[15px] text-muted-foreground">
               No matches for “{query}”.
             </p>
           )}
@@ -138,17 +123,17 @@ export function CommandPalette({
               <span className="min-w-0 flex-1">
                 <span
                   className={cn(
-                    "block truncate text-[13.5px]",
+                    "block truncate text-[15px]",
                     i === active ? "font-semibold text-blue-700" : "text-zinc-700"
                   )}
                 >
                   {item.label}
                 </span>
                 {item.description && (
-                  <span className="block truncate text-[11.5px] text-zinc-500">{item.description}</span>
+                  <span className="block truncate text-[13.5px] text-zinc-500">{item.description}</span>
                 )}
               </span>
-              <span className="hidden font-mono text-[9px] uppercase tracking-[0.14em] text-zinc-400 sm:block">
+              <span className="hidden tabular-nums text-[13px] text-zinc-400 sm:block">
                 {item.section}
               </span>
               {i === active && <CornerDownLeft className="h-3 w-3 shrink-0 text-blue-400" aria-hidden="true" />}
@@ -156,7 +141,7 @@ export function CommandPalette({
           ))}
         </div>
 
-        <div className="flex items-center gap-4 border-t border-border bg-zinc-50/70 px-4 py-2 text-[10.5px] text-zinc-500">
+        <div className="flex items-center gap-4 border-t border-border bg-zinc-50/70 px-4 py-2 text-[13px] text-zinc-500">
           <span className="flex items-center gap-1">
             <ArrowUp className="h-3 w-3" aria-hidden="true" />
             <ArrowDown className="h-3 w-3" aria-hidden="true" />
@@ -166,10 +151,7 @@ export function CommandPalette({
             <CornerDownLeft className="h-3 w-3" aria-hidden="true" />
             open
           </span>
-          <span className="ml-auto font-mono text-[9px] uppercase tracking-[0.14em] text-zinc-400">
-            TrapKiller
-          </span>
-        </div>
+                  </div>
       </DialogContent>
     </Dialog>
   );
