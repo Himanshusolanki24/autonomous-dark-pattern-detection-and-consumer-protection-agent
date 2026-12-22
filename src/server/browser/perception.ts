@@ -4,6 +4,8 @@
 // Visible text is capped so we never ship a whole page to the LLM.
 // =============================================================================
 
+import { privateTermsFor, redactText } from "@/server/security/redact";
+import { assertNavigationAllowed } from "./navigation-guard";
 import type { Page } from "playwright";
 import type { InteractiveElement, PerceptionResult } from "@/types/agent";
 import { evaluateTrusted } from "./security";
@@ -42,7 +44,8 @@ const SNAPSHOT_SCRIPT = () => {
         rect.top < window.innerHeight &&
         rect.left < window.innerWidth;
       const style = window.getComputedStyle(el);
-      const text = (el as HTMLElement).innerText?.trim() ?? (el as HTMLInputElement).value ?? "";
+      // Never the value of a field: that is what the visitor typed.
+      const text = (el as HTMLElement).innerText?.trim() ?? "";
       return {
         role: el.getAttribute("role") ?? el.tagName.toLowerCase(),
         text: text.slice(0, 200),
@@ -66,22 +69,31 @@ const SNAPSHOT_SCRIPT = () => {
 };
 
 export async function perceive(page: Page): Promise<PerceptionResult> {
+  assertNavigationAllowed(page);
   const raw = await evaluateTrusted<RawSnapshot>(page, SNAPSHOT_SCRIPT);
+  // A redirect can be refused while the page is being read.
+  assertNavigationAllowed(page);
+
+  // Everything downstream (rules, model prompts, events, stored findings, the
+  // shared graph) gets this copy, so personal details stop here. Redact before
+  // cutting: half an email address no longer looks like one.
+  const terms = privateTermsFor(page);
+  const clean = (value: string) => redactText(value, terms);
 
   const elements: InteractiveElement[] = raw.elements.slice(0, 80).map((e) => ({
     role: e.role,
-    text: e.text.slice(0, 120),
+    text: clean(e.text).slice(0, 120),
     tagName: e.tagName,
-    href: e.href ?? undefined,
-    ariaLabel: e.ariaLabel ?? undefined,
+    href: e.href ? redactText(e.href, terms) : undefined,
+    ariaLabel: e.ariaLabel ? clean(e.ariaLabel) : undefined,
     visible: e.visible,
     box: e.box ?? { x: 0, y: 0, width: 0, height: 0 },
   }));
 
   return {
     url: raw.url,
-    title: raw.title.slice(0, 200),
-    visibleText: raw.text.slice(0, MAX_VISIBLE_TEXT),
+    title: clean(raw.title).slice(0, 200),
+    visibleText: clean(raw.text).slice(0, MAX_VISIBLE_TEXT),
     elements,
     pageState: inferPageState(raw),
   };

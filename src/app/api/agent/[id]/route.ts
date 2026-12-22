@@ -17,11 +17,18 @@ export const GET = api(async (req, ctx) => {
   const supabase = await createClient();
 
   const session = await getSessionOwned(supabase, id, user.id);
+  const { data: task } = await supabase
+    .from("cancellation_tasks")
+    .select("service_name")
+    .eq("agent_session_id", id)
+    .eq("user_id", user.id)
+    .maybeSingle();
   const detections = await listSessionDetections(supabase, id);
 
   return jsonOk({
     id: session.id,
     goal: session.goal,
+    service: task?.service_name ?? null,
     status: session.status,
     currentStage: session.current_stage,
     targetUrl: session.target_url,

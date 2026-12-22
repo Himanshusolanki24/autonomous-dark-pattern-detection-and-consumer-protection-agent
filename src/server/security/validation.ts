@@ -60,6 +60,28 @@ export const loginSchema = z
   })
   .strict();
 
+export const passkeyOptionsSchema = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("signup"), email: emailSchema, name: z.string().trim().max(120).optional() }).strict(),
+  z.object({ action: z.literal("signin") }).strict(),
+  z.object({ action: z.literal("add") }).strict(),
+  z.object({ action: z.literal("confirm") }).strict(),
+]);
+
+/** Shape only. The WebAuthn library checks everything inside. */
+export const passkeyResponseSchema = z
+  .object({ id: z.string().min(1).max(1400), rawId: z.string(), type: z.literal("public-key"), response: z.object({}).passthrough() })
+  .passthrough();
+
+export const passkeyVerifySchema = z
+  .object({
+    action: z.enum(["signup", "signin", "add"]),
+    challengeId: z.string().uuid(),
+    response: passkeyResponseSchema,
+  })
+  .strict();
+
+export const recoverySchema = z.object({ email: emailSchema, code: z.string().trim().min(20).max(40) }).strict();
+
 export const pairCodeSchema = z
   .object({
     code: z

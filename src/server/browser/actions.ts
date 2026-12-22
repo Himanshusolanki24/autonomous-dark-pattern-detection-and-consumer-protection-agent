@@ -8,22 +8,28 @@
 import type { Page } from "playwright";
 import type { AgentAction } from "@/types/agent";
 import { BrowserAutomationError } from "@/server/security/errors";
+import { redactedTarget } from "@/server/security/redact";
+import { assertNavigationAllowed } from "./navigation-guard";
 
 async function visibleLocator(page: Page, target: string) {
+  // Labels like "[email]" stand for text the agent was never shown.
+  const hidden = redactedTarget(target);
+  const whole = hidden ? { name: hidden.exact } : { name: target, exact: true };
+
   // 1. Prefer exact role-based button or link matching
-  const button = page.getByRole("button", { name: target, exact: true }).filter({ visible: true }).first();
+  const button = page.getByRole("button", whole).filter({ visible: true }).first();
   if ((await button.count().catch(() => 0)) > 0) return button;
 
-  const link = page.getByRole("link", { name: target, exact: true }).filter({ visible: true }).first();
+  const link = page.getByRole("link", whole).filter({ visible: true }).first();
   if ((await link.count().catch(() => 0)) > 0) return link;
 
   // 2. Prefer exact text match
-  const exact = page.getByText(target, { exact: true }).filter({ visible: true }).first();
+  const exact = (hidden ? page.getByText(hidden.exact) : page.getByText(target, { exact: true })).filter({ visible: true }).first();
   if ((await exact.count().catch(() => 0)) > 0) return exact;
 
   // 3. Fall back to substring match
   return page
-    .getByText(target, { exact: false })
+    .getByText(hidden ? hidden.loose : target, { exact: false })
     .filter({ visible: true })
     .first();
 }
@@ -45,6 +51,7 @@ async function safeFill(page: Page, target: string, value: string): Promise<void
  * timeouts; the runner enforces the global MAX_ACTIONS budget.
  */
 export async function executeAction(page: Page, action: AgentAction): Promise<void> {
+  assertNavigationAllowed(page);
   switch (action.type) {
     case "click":
       if (!action.target) throw new BrowserAutomationError("click requires a target");

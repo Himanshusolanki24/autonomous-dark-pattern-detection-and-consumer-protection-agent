@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { validateTargetUrl, validateTargetUrlSync, isPrivateAddress } from "@/server/security/ssrf";
 
 describe("isPrivateAddress", () => {
-  it.each(["10.0.0.1", "127.0.0.1", "192.168.1.1", "172.16.5.5", "169.254.1.1", "0.0.0.0", "::1", "fe80::1", "fc00::1"])(
+  it.each(["10.0.0.1", "127.0.0.1", "192.168.1.1", "172.16.5.5", "169.254.1.1", "0.0.0.0", "::1", "fe80::1", "fc00::1", "::ffff:7f00:1", "::ffff:10.0.0.1"])(
     "flags %s as private",
     (ip) => expect(isPrivateAddress(ip)).toBe(true)
   );
@@ -63,6 +63,26 @@ describe("validateTargetUrl (dev mode)", () => {
       expect(url.pathname).toBe("/demo-target/account");
     } finally {
       if (saved !== undefined) process.env.SUPABASE_DEV_MODE = saved;
+    }
+  });
+});
+
+describe("addresses that need care", () => {
+  it("blocks the cloud metadata range even in development", async () => {
+    await expect(validateTargetUrl("http://169.254.169.254/latest")).rejects.toThrow(/not allowed/);
+    await expect(validateTargetUrl("http://[::ffff:169.254.169.254]/")).rejects.toThrow(/not allowed/);
+  });
+
+  it("reads bracketed IPv6 and trailing dots in production", async () => {
+    const saved = process.env.SUPABASE_DEV_MODE;
+    process.env.SUPABASE_DEV_MODE = "false";
+    try {
+      for (const url of ["http://[::1]/", "http://[::ffff:127.0.0.1]/", "http://[fd00::1]/", "http://localhost./", "http://a.localhost/"]) {
+        await expect(validateTargetUrl(url), url).rejects.toThrow(/not allowed/);
+      }
+    } finally {
+      if (saved === undefined) delete process.env.SUPABASE_DEV_MODE;
+      else process.env.SUPABASE_DEV_MODE = saved;
     }
   });
 });

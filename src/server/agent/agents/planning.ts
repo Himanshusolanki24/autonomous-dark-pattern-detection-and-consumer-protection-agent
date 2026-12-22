@@ -6,6 +6,7 @@
 
 import type { AgentState } from "../state";
 import type { NodeHandler, RuntimeContext } from "../graph";
+import { redactUrl } from "@/server/security/redact";
 import { perceive } from "@/server/browser/perception";
 import { emitEvent } from "../events";
 import { chatStructured } from "@/server/llm/client";
@@ -218,7 +219,7 @@ export const planNode: NodeHandler = async (
     system: PLAN_SYSTEM,
     temperature: 0,
     user: [
-      `Step ${actionCount + 1} on ${perception.url}`,
+      `Step ${actionCount + 1} on ${redactUrl(perception.url)}`,
       `Title: ${perception.title}`,
       `Page state: ${perception.pageState}`,
       `Graph memory (learned clicks from this page): ${

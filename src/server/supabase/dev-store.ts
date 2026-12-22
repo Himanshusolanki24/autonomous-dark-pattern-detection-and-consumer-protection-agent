@@ -7,15 +7,55 @@
 // =============================================================================
 
 import { randomUUID } from "node:crypto";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { run } from "@/server/graph/neo4j";
 
 type Row = Record<string, unknown>;
-type Filter = { op: "eq" | "in" | "lt" | "gte" | "is"; col: string; value: unknown };
+type Filter = { op: "eq" | "in" | "lt" | "gte" | "is" | "not"; col: string; value: unknown };
 
 export const DEV_USER_ID = "dev_user_001";
 export const DEV_USER_EMAIL = "demo@trapkiller.dev";
 
-const tables = new Map<string, Row[]>();
+// While developing, rows are also kept in a local file, so accounts survive a
+// restart. Tests stay in memory, and a deployed app never writes it.
+const FILE = join(process.cwd(), ".trapkiller", "store.json");
+const keepsFile = () => process.env.NODE_ENV === "development" && !process.env.VERCEL;
+
+function loadFile(): Map<string, Row[]> {
+  if (!keepsFile()) return new Map();
+  try {
+    const saved = new Map(Object.entries(JSON.parse(readFileSync(FILE, "utf8")) as Record<string, Row[]>));
+    // Whatever was running stopped with the last process.
+    for (const table of ["agent_sessions", "cancellation_tasks"]) {
+      for (const row of saved.get(table) ?? []) {
+        if (["running", "waiting", "approval_required"].includes(String(row.status))) row.status = "failed";
+      }
+    }
+    return saved;
+  } catch {
+    return new Map();
+  }
+}
+
+// Pages and API routes load this module separately in development. They must
+// share one set of tables, or a person is signed in on one and not the other.
+const shelf = globalThis as { __tkTables?: Map<string, Row[]>; __tkSaving?: boolean };
+const tables = (shelf.__tkTables ??= loadFile());
+
+function changed(): void {
+  if (!keepsFile() || shelf.__tkSaving) return;
+  shelf.__tkSaving = true;
+  setTimeout(() => {
+    shelf.__tkSaving = false;
+    try {
+      mkdirSync(dirname(FILE), { recursive: true });
+      writeFileSync(FILE, JSON.stringify(Object.fromEntries(tables)), { mode: 0o600 });
+    } catch (error) {
+      console.warn("[dev store] could not save:", (error as Error).message);
+    }
+  }, 200);
+}
 
 /**
  * Columns that are unique in Postgres. The in-memory store has no schema, so
@@ -25,6 +65,7 @@ const UNIQUE_COLUMNS: Record<string, string[]> = {
   app_users: ["email"],
   extension_pairings: ["code_hash"],
   idempotency_keys: ["key"],
+  passkeys: ["id"],
 };
 
 /** Composite unique constraints from the migrations, mirrored in memory. */
@@ -68,6 +109,15 @@ async function saveShared(table: string, changed: Row[]): Promise<boolean> {
         userId: (r.user_id as string) ?? null,
       })),
     }
+  );
+  return res !== null;
+}
+
+async function deleteShared(table: string, ids: unknown[]): Promise<boolean> {
+  const res = await run(
+    "store delete",
+    "UNWIND $ids AS id MATCH (r:StoreRow {table: $table, id: id}) DETACH DELETE r",
+    { table, ids }
   );
   return res !== null;
 }
@@ -131,6 +181,12 @@ class Builder {
     return this;
   }
 
+  /** Only `not(col, "is", value)`, which is all the app uses. */
+  not(col: string, _operator: "is", value: unknown) {
+    this.filters.push({ op: "not", col, value });
+    return this;
+  }
+
   order(col: string, opts: { ascending?: boolean }) {
     this.orders.push({ col, asc: opts?.ascending ?? true });
     return this;
@@ -161,6 +217,7 @@ class Builder {
       if (f.op === "lt" && !((v as number | string) < (f.value as number | string))) return false;
       if (f.op === "gte" && !((v as number | string) >= (f.value as number | string))) return false;
       if (f.op === "is" && v !== f.value) return false;
+      if (f.op === "not" && (v ?? null) === f.value) return false;
     }
     return true;
   }
@@ -223,6 +280,7 @@ class Builder {
         rows(this.table).push(row);
         return row;
       });
+      changed();
       if (remote && !(await saveShared(this.table, inserted))) error = new Error("store write failed");
       const projected = this.project(inserted);
       return applyMode(projected, mode, error);
@@ -244,6 +302,7 @@ class Builder {
         const mirrored = all.find((x) => x.id === r.id);
         if (mirrored && mirrored !== target) Object.assign(mirrored, r);
       }
+      if (updated.length) changed();
       if (remote && updated.length && !(await saveShared(this.table, updated))) {
         error = new Error("store write failed");
       }
@@ -256,6 +315,10 @@ class Builder {
       for (const r of removed) {
         const idx = local.findIndex((x) => x.id === r.id);
         if (idx >= 0) local.splice(idx, 1);
+      }
+      if (removed.length) changed();
+      if (remote && removed.length && !(await deleteShared(this.table, removed.map((r) => r.id)))) {
+        error = new Error("store delete failed");
       }
       return applyMode(this.project(removed), mode, error);
     }
