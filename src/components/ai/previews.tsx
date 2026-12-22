@@ -24,7 +24,7 @@ import styles from "./AiLanding.module.css";
 /* =============================================================================
    Product mockups. Everything here is drawn with HTML and CSS — no screenshots,
    no borrowed UI. They mirror the real TrapKiller surfaces closely enough to
-   explain the product, with fictional demo data.
+   explain the product, with a fictional service.
    ============================================================================= */
 
 function WindowChrome({ url, children }: { url: string; children: React.ReactNode }) {
@@ -86,7 +86,7 @@ export function BrowserPreview({ compact = false }: { compact?: boolean }) {
               Account &amp; Membership
             </p>
             <p className="mt-1 text-[7.5px] text-white/35 sm:text-[9.5px]">
-              Signed in as demo.user@streamvault.app · Member since Jan 2024
+              Signed in as you@example.com · Member since Jan 2024
             </p>
           </div>
 
@@ -208,7 +208,7 @@ export function DetectionPreview() {
               Account &amp; Membership
             </p>
             <p className="mt-1 text-[7.5px] text-white/30 sm:text-[9px]">
-              Signed in as demo.user@streamvault.app · Member since Jan 2024
+              Signed in as you@example.com · Member since Jan 2024
             </p>
 
             <div className="relative mt-4 rounded-md border border-amber-300/40 bg-[#0b0f16] p-3 sm:p-4">

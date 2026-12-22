@@ -645,97 +645,6 @@
   text-transform: uppercase;
 }
 
-/* ── Footer ──────────────────────────────────────────────────────────────── */
-
-.footer {
-  border-top: 1px solid var(--line);
-  background: #070809;
-}
-
-.footerInner {
-  display: grid;
-  grid-template-columns: minmax(0, 1.7fr) repeat(3, minmax(0, 1fr));
-  gap: clamp(28px, 5vw, 64px);
-  padding: 56px 0 44px;
-}
-
-.footerBrand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.footerTagline {
-  max-width: 310px;
-  margin-top: 14px;
-  color: var(--dim);
-  font-size: 11.5px;
-  line-height: 1.6;
-}
-
-.footerColTitle {
-  color: var(--faint);
-  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 8.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.footerLinks {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-top: 12px;
-}
-
-.footerLink {
-  padding: 4px 0;
-  color: var(--muted);
-  font-size: 12px;
-  transition: color 180ms ease;
-}
-
-.footerLink:hover {
-  color: var(--ink);
-}
-
-.footerBottom {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 18px 0 22px;
-  border-top: 1px solid var(--line);
-}
-
-.footerLegal {
-  color: var(--faint);
-  font-size: 10.5px;
-}
-
-.footerStatus {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--faint);
-  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 8.5px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.statusDot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--green);
-  box-shadow: 0 0 0 3px rgba(142, 224, 173, 0.1);
-}
-
 /* ── Responsive ──────────────────────────────────────────────────────────── */
 
 @media (max-width: 1024px) {
@@ -761,16 +670,6 @@
   }
 }
 
-@media (max-width: 860px) {
-  .footerInner {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .footerBrand {
-    grid-column: 1 / -1;
-  }
-}
-
 @media (max-width: 720px) {
   .pageHeroInner {
     padding-top: 56px;
@@ -783,15 +682,6 @@
 
   .pageLede {
     font-size: 14.5px;
-  }
-
-  .footerInner {
-    grid-template-columns: 1fr;
-    gap: 28px;
-  }
-
-  .footerBrand {
-    grid-column: auto;
   }
 }
 

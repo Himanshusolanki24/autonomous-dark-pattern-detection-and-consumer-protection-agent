@@ -387,10 +387,10 @@ function Hero() {
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
             <Link
-              href="/demo"
+              href="/#private"
               className="group inline-flex h-11 items-center gap-2 rounded-full border border-white/12 px-5 text-[13.5px] text-white/65 transition-colors hover:border-white/25 hover:text-white"
             >
-              Watch the demo
+              See it cancel
               <ArrowUpRight
                 className={cn("h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5")}
                 aria-hidden="true"
@@ -626,7 +626,7 @@ function SiteFooter() {
       links: [
         { label: "Browser extension", href: EXTENSION, external: true },
         { label: "Web app", href: "/dashboard" },
-        { label: "Demo", href: "/demo" },
+        { label: "See it cancel", href: "/#private" },
         { label: "Pricing", href: "/pricing" },
       ],
     },

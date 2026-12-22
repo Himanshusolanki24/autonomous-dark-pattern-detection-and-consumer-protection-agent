@@ -110,7 +110,7 @@ export function CancellationPage() {
         copy="TrapKiller opens the account, follows the cancellation path, and handles the retention offers. It can click, type, scroll, and wait — nothing else. The final confirmation stays frozen until you approve it."
         actions={
           <>
-            <Link href="/demo" className={s.btnPrimary}>
+            <Link href="/#private" className={s.btnPrimary}>
               Watch a run
               <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
             </Link>
@@ -354,11 +354,11 @@ export function CancellationPage() {
 
       <PageCTA
         title="You should not have to outlast a cancellation flow."
-        copy="Watch the agent reach the gate, then decide for yourself. The demo uses a fictional service and a real approval pause."
+        copy="Watch the agent reach the gate, then decide for yourself. It stops before the last click, every time."
         actions={
           <>
-            <Link href="/demo" className={s.btnPrimary}>
-              Watch the demo run
+            <Link href="/#private" className={s.btnPrimary}>
+              Try it on the home page
               <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
             </Link>
             <a href={EXTENSION} target="_blank" rel="noreferrer" className={s.btnGhost}>

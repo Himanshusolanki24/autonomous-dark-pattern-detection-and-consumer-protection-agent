@@ -13,11 +13,10 @@ import { usePathname } from "next/navigation";
 import { ArrowRight, ArrowUpRight, Check, Menu, Shield, X } from "lucide-react";
 import { Reveal } from "@/components/ui/motion";
 import { cn } from "@/lib/utils";
+import { SiteFooter } from "./SiteFooter";
 import s from "./site.module.css";
 
-export const REPO =
-  "https://github.com/Himanshusolanki24/autonomous-dark-pattern-detection-and-consumer-protection-agent";
-export const EXTENSION = `${REPO}/tree/main/extension#install`;
+export { EXTENSION, REPO } from "./links";
 
 export const MARKETING_NAV = [
   { label: "Detection", href: "/detection" },
@@ -28,7 +27,7 @@ export const MARKETING_NAV = [
   { label: "Pricing", href: "/pricing" },
 ];
 
-export function SiteShell({ children }: { children: React.ReactNode }) {
+export function SiteShell({ children, className }: { children: React.ReactNode; className?: string }) {
   // Keep the document canvas dark behind every marketing page, including the
   // mobile overscroll area, without changing the signed-in app.
   useEffect(() => {
@@ -50,7 +49,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <div className={cn(s.root, s.grain)}>
+    <div className={cn(s.root, s.grain, className)}>
       <SiteNav />
       <main id="main-content">{children}</main>
       <SiteFooter />
@@ -278,68 +277,5 @@ export function PageCTA({
         </Reveal>
       </div>
     </section>
-  );
-}
-
-function SiteFooter() {
-  return (
-    <footer className={s.footer}>
-      <div className={s.container}>
-        <div className={s.footerInner}>
-          <div>
-            <Link href="/" className={s.footerBrand}>
-              <span className={s.mark}>
-                <Shield size={15} strokeWidth={2.5} aria-hidden="true" />
-              </span>
-              TrapKiller
-            </Link>
-            <p className={s.footerTagline}>
-              An autonomous consumer protection agent. It finds the trap, prepares the exit, and waits for your
-              approval.
-            </p>
-          </div>
-
-          <div>
-            <p className={s.footerColTitle}>Product</p>
-            <div className={s.footerLinks}>
-              <Link href="/detection" className={s.footerLink}>Detection</Link>
-              <Link href="/cancellation" className={s.footerLink}>Cancellation</Link>
-              <Link href="/audit" className={s.footerLink}>Audit trail</Link>
-              <Link href="/patterns" className={s.footerLink}>Pattern library</Link>
-            </div>
-          </div>
-
-          <div>
-            <p className={s.footerColTitle}>Use it</p>
-            <div className={s.footerLinks}>
-              <Link href="/scanner" className={s.footerLink}>Scanner</Link>
-              <Link href="/dashboard" className={s.footerLink}>Dashboard</Link>
-              <Link href="/pricing" className={s.footerLink}>Pricing</Link>
-              <a href={EXTENSION} target="_blank" rel="noreferrer" className={s.footerLink}>Extension</a>
-            </div>
-          </div>
-
-          <div>
-            <p className={s.footerColTitle}>Trust</p>
-            <div className={s.footerLinks}>
-              <Link href="/security" className={s.footerLink}>Security model</Link>
-              <Link href="/privacy" className={s.footerLink}>Privacy</Link>
-              <Link href="/#detection" className={s.footerLink}>How it works</Link>
-              <a href={REPO} target="_blank" rel="noreferrer" className={s.footerLink}>Source on GitHub</a>
-            </div>
-          </div>
-        </div>
-
-        <div className={s.footerBottom}>
-          <p className={s.footerLegal}>
-            © 2026 TrapKiller. Automated findings are informational, not legal advice.
-          </p>
-          <p className={s.footerStatus}>
-            <span className={s.statusDot} />
-            Open source · Built in India
-          </p>
-        </div>
-      </div>
-    </footer>
   );
 }

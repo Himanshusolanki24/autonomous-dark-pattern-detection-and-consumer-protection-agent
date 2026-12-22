@@ -9,7 +9,7 @@ import {
 } from "@/components/site/SiteChrome";
 import s from "@/components/site/site.module.css";
 import a from "./audit.module.css";
-import { ReplayDemo } from "./ReplayDemo";
+import { Replay } from "./Replay";
 
 const EVENTS = [
   ["14:02:11", "perception", "Opened account page; found billing and cancellation route.", "ok"],
@@ -223,7 +223,7 @@ export function AuditPage() {
         copy="Replay is a read-only view of the recorded state at each step. It shows what the agent saw, what it chose, and where it stopped. It never re-executes an action."
         link={{ label: "Open the activity log", href: "/activity" }}
       >
-        <ReplayDemo />
+        <Replay />
       </PageSection>
 
       <PageSection

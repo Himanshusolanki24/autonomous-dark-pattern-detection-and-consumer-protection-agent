@@ -86,7 +86,7 @@ const STEPS = [
   },
 ];
 
-export function ReplayDemo() {
+export function Replay() {
   const [active, setActive] = useState(0);
   const step = STEPS[active];
   const last = active === STEPS.length - 1;

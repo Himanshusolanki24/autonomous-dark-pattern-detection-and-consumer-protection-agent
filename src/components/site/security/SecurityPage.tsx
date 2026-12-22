@@ -96,13 +96,13 @@ const FAILURES = [
     title: "SSRF and private-network access",
     tag: "network",
     risk: "A submitted URL points at localhost, a private subnet, or a cloud metadata endpoint.",
-    fix: "Every target is resolved and validated before the browser opens it. Private, loopback, link-local, and reserved ranges are rejected, and redirects are revalidated.",
+    fix: "Every target is resolved and validated before the browser opens it. Private, loopback, link-local, and reserved ranges are rejected, and every redirect is checked before it is followed.",
   },
   {
     title: "DNS rebinding",
     tag: "network",
     risk: "A public hostname resolves to a private address after the first check.",
-    fix: "The resolved address is pinned for the session. If the answer changes to a blocked range, the run stops before navigation.",
+    fix: "Every page load is resolved and checked again. When the browser runs on our server, the address it actually connected to is checked too. A blocked address ends the run.",
   },
   {
     title: "Prompt injection in page text",
@@ -120,7 +120,7 @@ const FAILURES = [
     title: "Secret leakage",
     tag: "data",
     risk: "A cancellation form asks for a password or a card number.",
-    fix: "The agent never types credentials. Sensitive fields are redacted from captured page state, and passwords are never written to the account record.",
+    fix: "What is typed in form fields is never captured. Emails, phone numbers, card and ID numbers, and names after a greeting are replaced with labels before page text is stored or sent to a model, and covered in screenshots. A detail with no recognisable shape, such as a postal address, can still get through.",
   },
   {
     title: "Approval forgery",
@@ -350,11 +350,11 @@ export function SecurityPage() {
 
       <PageCTA
         title="Trust the boundary, not the promise."
-        copy="Read the source, inspect the allowlist, and watch the approval gate in a live demo. The agent only gets one approved click."
+        copy="Read the source, inspect the allowlist, and try the approval gate on the home page. The agent only gets one approved click."
         actions={
           <>
-            <Link href="/demo" className={s.btnPrimary}>
-              Watch the demo
+            <Link href="/#private" className={s.btnPrimary}>
+              Try the approval gate
               <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
             </Link>
             <a href={EXTENSION} target="_blank" rel="noreferrer" className={s.btnGhost}>
