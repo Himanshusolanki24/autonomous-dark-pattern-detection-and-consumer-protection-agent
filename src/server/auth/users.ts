@@ -5,7 +5,7 @@
 // session exists (the dev store has no RLS; Supabase uses the service role).
 // =============================================================================
 
-import { createHash, randomInt, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomInt, randomUUID } from "node:crypto";
 import { createAdminClient } from "@/server/supabase/admin";
 import { ConflictError, ValidationError } from "@/server/security/errors";
 import {
@@ -19,7 +19,9 @@ export const DEMO_USER_ID = "00000000-0000-4000-8000-000000000001";
 export const DEMO_USER_EMAIL = "demo@trapkiller.dev";
 export const DEMO_USER_NAME = "Demo User";
 
-const DEFAULT_DEMO_PASSWORD = "TrapKiller!2026";
+
+/** Only what the operator set. There is no built-in password: this repository is public. */
+const demoPassword = () => process.env.DEMO_PASSWORD?.trim() || null;
 const PAIRING_TTL_MS = 5 * 60 * 1000;
 const PAIRING_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const DEV_PAIRING_PEPPER = "trapkiller-development-only-pairing-pepper";
@@ -29,9 +31,11 @@ export interface AppUserRow {
   email: string;
   name: string | null;
   avatar_url: string | null;
-  password_hash: string;
-  password_salt: string;
-  password_params: string;
+  /** Null for accounts that only use passkeys. */
+  password_hash: string | null;
+  password_salt: string | null;
+  password_params: string | null;
+  recovery_hash: string | null;
   token_version: number;
   created_at: string;
   updated_at: string;
@@ -91,27 +95,28 @@ export async function findUserById(id: string): Promise<AppUserRow | null> {
 
 export interface CreateUserInput {
   email: string;
-  password: string;
+  /** Null makes an account that can only be opened with a passkey. */
+  password: string | null;
   name?: string | null;
 }
 
 export async function createUser(input: CreateUserInput): Promise<AppUserRow> {
   const email = normalizeEmail(input.email);
-  const problem = passwordProblem(input.password);
+  const problem = input.password === null ? null : passwordProblem(input.password);
   if (problem) throw new ValidationError(problem);
 
   const existing = await findUserByEmail(email);
   if (existing) throw new ConflictError("An account with this email already exists.");
 
-  const record = await hashPassword(input.password);
+  const record = input.password === null ? null : await hashPassword(input.password);
   const row = {
     id: randomUUID(),
     email,
     name: input.name?.trim() || null,
     avatar_url: null,
-    password_hash: record.hash,
-    password_salt: record.salt,
-    password_params: record.params,
+    password_hash: record?.hash ?? null,
+    password_salt: record?.salt ?? null,
+    password_params: record?.params ?? null,
     token_version: 1,
   };
 
@@ -131,15 +136,18 @@ export async function createUser(input: CreateUserInput): Promise<AppUserRow> {
 /** Returns the user row for valid credentials, otherwise null. */
 export async function verifyLogin(email: string, password: string): Promise<AppUserRow | null> {
   const user = await findUserByEmail(email);
-  if (!user) {
+  // Older databases may hold a demo account created with a password that was once
+  // published here, so typing one in only works when the operator has set it.
+  const demoLocked = user?.id === DEMO_USER_ID && !demoPassword();
+  if (!user?.password_hash || demoLocked) {
     // Burn the same scrypt cost so a missing account cannot be detected by timing.
     await verifyPassword(password, await getDummyPasswordRecord());
     return null;
   }
   const ok = await verifyPassword(password, {
     hash: user.password_hash,
-    salt: user.password_salt,
-    params: user.password_params,
+    salt: user.password_salt ?? undefined,
+    params: user.password_params ?? undefined,
   });
   return ok ? user : null;
 }
@@ -156,16 +164,28 @@ export async function bumpTokenVersion(userId: string): Promise<void> {
 let demoPromise: Promise<AppUserRow | null> | null = null;
 
 /**
- * The demo account is used by local dev (AUTH_REQUIRED=false) and, when
- * DEMO_LOGIN_ENABLED=true, by the one-click demo button on the sign-in page.
- * It is idempotent and never overwrites an existing password.
+ * The built-in account used when AUTH_REQUIRED=false, for scripts and tests.
+ * It is idempotent. Its password follows DEMO_PASSWORD, or is random when that is unset.
  */
 export async function ensureDemoUser(): Promise<AppUserRow | null> {
   demoPromise ??= (async () => {
     const existing = await findUserByEmail(DEMO_USER_EMAIL);
-    if (existing) return existing;
+    const chosen = demoPassword();
+    if (existing) {
+      const current = {
+        hash: existing.password_hash ?? undefined,
+        salt: existing.password_salt ?? undefined,
+        params: existing.password_params ?? undefined,
+      };
+      if (!chosen || (await verifyPassword(chosen, current))) return existing;
+      const next = await hashPassword(chosen);
+      await usersTable()
+        .update({ password_hash: next.hash, password_salt: next.salt, password_params: next.params })
+        .eq("id", existing.id);
+      return existing;
+    }
 
-    const record = await hashPassword(process.env.DEMO_PASSWORD ?? DEFAULT_DEMO_PASSWORD);
+    const record = await hashPassword(chosen ?? randomBytes(32).toString("base64url"));
     const row = {
       id: DEMO_USER_ID,
       email: DEMO_USER_EMAIL,
@@ -198,7 +218,7 @@ export function resetDemoUserCache(): void {
 // Extension pairing codes
 // -----------------------------------------------------------------------------
 
-function pairingPepper(): string {
+export function pairingPepper(): string {
   return (
     process.env.AUTH_PAIRING_PEPPER ??
     process.env.AUTH_JWT_SECRET ??

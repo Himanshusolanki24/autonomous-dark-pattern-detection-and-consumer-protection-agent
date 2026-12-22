@@ -55,7 +55,7 @@ export function BrowserToolbar({
             }
           }}
           aria-label="Current page URL"
-          className="min-w-0 flex-1 bg-transparent font-mono text-[11.5px] text-zinc-600 focus:outline-none"
+          className="min-w-0 flex-1 bg-transparent text-[13.5px] text-zinc-600 focus:outline-none"
         />
         {inputValue && (
           <button
@@ -71,7 +71,7 @@ export function BrowserToolbar({
         )}
       </div>
 
-      <span className="hidden items-center gap-1 rounded-full border border-emerald-200 bg-success-soft px-2 py-0.5 text-[9.5px] font-semibold text-emerald-700 sm:inline-flex">
+      <span className="hidden items-center gap-1 rounded-full border border-emerald-200 bg-success-soft px-2 py-0.5 text-[13px] font-semibold text-emerald-700 sm:inline-flex">
         <Lock className="h-2.5 w-2.5" />
         Secure
       </span>

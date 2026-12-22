@@ -5,6 +5,7 @@
 // never as instructions.
 // =============================================================================
 
+import { redactUrl } from "@/server/security/redact";
 import { z } from "zod";
 import type { PerceptionResult, DarkPatternDetection, DetectionResult } from "@/types/agent";
 import type { PatternType, Severity } from "@/types/database";
@@ -525,7 +526,7 @@ export async function classifyPage(
           graph.examples.map((e) => `${e.patternType}: ${e.phrases.map((p) => `"${p}"`).join(", ")}`).join(" | ") || "none"
         }`,
         "Page:",
-        `URL: ${perception.url}`,
+        `URL: ${redactUrl(perception.url)}`,
         `Title: ${perception.title}`,
         `Visible text (truncated): ${perception.visibleText.slice(0, 3000)}`,
         `Interactive elements: ${perception.elements

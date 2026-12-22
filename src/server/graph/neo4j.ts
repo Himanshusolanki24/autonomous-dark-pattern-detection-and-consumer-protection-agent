@@ -17,6 +17,7 @@
 // Graph content is only ever a hint — callers re-check it against the live page.
 // =============================================================================
 
+import { redactText } from "@/server/security/redact";
 import neo4j, { type Driver } from "neo4j-driver";
 import type { DarkPatternDetection } from "@/types/agent";
 import type { PatternType } from "@/types/database";
@@ -65,7 +66,7 @@ export async function run<T = Record<string, unknown>>(
 function site(url: string): { host: string; path: string } | null {
   try {
     const u = new URL(url);
-    return { host: u.hostname, path: u.pathname };
+    return { host: u.hostname, path: redactText(u.pathname) };
   } catch {
     return null;
   }

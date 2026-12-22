@@ -30,12 +30,20 @@ export const GET = api(async (req: Request) => {
     .limit(100);
   if (error) throw error;
 
+  // A task keeps saying "running" while its session waits for a yes.
+  const { data: waiting } = await supabase
+    .from("agent_sessions")
+    .select("id")
+    .eq("user_id", user.id)
+    .eq("status", "approval_required");
+  const paused = new Set((waiting ?? []).map((session) => session.id));
+
   return jsonOk({
     tasks: (data ?? []).map((t) => ({
       id: t.id,
       serviceName: t.service_name,
       targetUrl: t.target_url,
-      status: t.status,
+      status: t.agent_session_id && paused.has(t.agent_session_id) ? "approval_required" : t.status,
       source: t.source,
       subscriptionId: t.subscription_id,
       requestedAt: t.requested_at,

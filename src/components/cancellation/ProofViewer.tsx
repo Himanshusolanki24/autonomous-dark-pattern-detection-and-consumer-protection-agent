@@ -15,7 +15,7 @@ function ProofThumbnail() {
           <span className="h-1.5 w-1.5 rounded-full bg-[#ff5f57]" />
           <span className="ml-1 h-1.5 w-1.5 rounded-full bg-[#febc2e]" />
           <span className="ml-1 h-1.5 w-1.5 rounded-full bg-[#28c840]" />
-          <span className="ml-2 flex-1 truncate rounded bg-zinc-100 px-2 py-0.5 font-mono text-[8px] text-zinc-400">
+          <span className="ml-2 flex-1 truncate rounded bg-zinc-100 px-2 py-0.5 tabular-nums text-[8px] text-zinc-400">
             netflix.com/account
           </span>
         </div>
@@ -23,7 +23,7 @@ function ProofThumbnail() {
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-success-soft">
             <CheckCircle2 className="h-4 w-4 text-emerald-600" />
           </span>
-          <p className="font-display mt-1.5 text-[10px] font-semibold">Membership Cancelled</p>
+          <p className="font-display mt-1.5 text-[13px] font-semibold">Membership Cancelled</p>
           <p className="mt-0.5 text-[8px] text-zinc-400">Premium · 4K · access until 16 Sep 2026</p>
         </div>
       </div>
@@ -52,8 +52,8 @@ export function ProofViewer({ verification }: { verification: VerificationResult
           <ShieldCheck className="h-4 w-4" aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <p className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-emerald-700">Cancellation verified</p>
-          <p className="truncate text-[12px] text-emerald-800/70">{verification.service}</p>
+          <p className="tabular-nums text-[13px] text-emerald-700">Cancellation verified</p>
+          <p className="truncate text-[14px] text-emerald-800/70">{verification.service}</p>
         </div>
         <span className="ml-auto shrink-0">
           <Stamp>Verified</Stamp>
@@ -63,24 +63,24 @@ export function ProofViewer({ verification }: { verification: VerificationResult
       <div className="flex flex-col gap-4 p-5">
         <ProofThumbnail />
         <div>
-          <h3 className="font-display text-[17px] font-bold text-emerald-700">Cancelled successfully</h3>
-          <p className="mt-1 text-[12px] text-zinc-500">
+          <h3 className="font-display text-[18px] font-bold text-emerald-700">Cancelled successfully</h3>
+          <p className="mt-1 text-[14px] text-zinc-500">
             {verification.plan} · {formatTimestamp(verification.timestamp)}
           </p>
 
           <dl className="mt-4 divide-y divide-border/70 border-y border-border/70">
             <div className="flex items-baseline justify-between gap-2 py-2">
-              <dt className="shrink-0 font-mono text-[9.5px] uppercase tracking-[0.1em] text-zinc-400">Status</dt>
-              <dd className="truncate text-right text-[12.5px] font-semibold text-emerald-600">{verification.status}</dd>
+              <dt className="shrink-0 tabular-nums text-[13px] text-zinc-400">Status</dt>
+              <dd className="truncate text-right text-[14.5px] font-semibold text-emerald-600">{verification.status}</dd>
             </div>
             <div className="flex items-baseline justify-between gap-2 py-2">
-              <dt className="shrink-0 font-mono text-[9.5px] uppercase tracking-[0.1em] text-zinc-400">Method</dt>
-              <dd className="truncate text-right text-[12.5px] text-zinc-700">{verification.method}</dd>
+              <dt className="shrink-0 tabular-nums text-[13px] text-zinc-400">Method</dt>
+              <dd className="truncate text-right text-[14.5px] text-zinc-700">{verification.method}</dd>
             </div>
             <div className="flex items-baseline justify-between gap-2 py-2">
-              <dt className="shrink-0 font-mono text-[9.5px] uppercase tracking-[0.1em] text-zinc-400">Proof ID</dt>
+              <dt className="shrink-0 tabular-nums text-[13px] text-zinc-400">Proof ID</dt>
               <dd className="flex min-w-0 items-center gap-1.5">
-                <code className="truncate rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-[11px] text-zinc-700">
+                <code className="truncate rounded bg-zinc-100 px-1.5 py-0.5 tabular-nums text-[13.5px] text-zinc-700">
                   {shortId(verification.proofId)}
                 </code>
                 <button
@@ -94,12 +94,12 @@ export function ProofViewer({ verification }: { verification: VerificationResult
                 >
                   <Copy className="h-3.5 w-3.5" />
                 </button>
-                {copied && <span className="shrink-0 text-[10.5px] text-emerald-600">copied</span>}
+                {copied && <span className="shrink-0 text-[13px] text-emerald-600">copied</span>}
               </dd>
             </div>
           </dl>
 
-          <button className="mt-4 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-emerald-700 transition-colors hover:text-emerald-800 focus-visible:outline-none">
+          <button className="mt-4 inline-flex items-center gap-1.5 text-[14.5px] font-semibold text-emerald-700 transition-colors hover:text-emerald-800 focus-visible:outline-none">
             View proof
             <span aria-hidden="true">→</span>
           </button>

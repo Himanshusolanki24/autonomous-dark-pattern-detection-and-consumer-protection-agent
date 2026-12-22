@@ -7,6 +7,7 @@
 
 import { z } from "zod";
 import { AgentError } from "@/server/security/errors";
+import { redactText } from "@/server/security/redact";
 
 interface ChatOptions {
   system: string;
@@ -48,7 +49,8 @@ export async function chat(opts: ChatOptions): Promise<string | null> {
       ...(opts.json ? { response_format: { type: "json_object" } } : {}),
       messages: [
         { role: "system", content: opts.system },
-        { role: "user", content: opts.user },
+        // Callers already pass redacted text; this is the last door before a third party.
+        { role: "user", content: redactText(opts.user) },
       ],
     }),
   });

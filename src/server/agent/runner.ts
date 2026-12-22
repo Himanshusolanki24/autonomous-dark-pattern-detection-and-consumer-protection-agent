@@ -7,6 +7,8 @@
 
 import { createAdminClient } from "@/server/supabase/admin";
 import { browserManager } from "@/server/browser/manager";
+import { findUserById } from "@/server/auth/users";
+import { rememberPrivateTerms } from "@/server/security/redact";
 import { createGraph } from "./graph";
 import { AgentCancelledError, type AgentState } from "./state";
 import { emitEvent } from "./events";
@@ -219,6 +221,8 @@ export async function runToCompletion(input: StartRunInput | ResumeRunInput): Pr
   if (!browser) {
     const target = state.lastUrl && state.lastUrl !== "about:blank" ? state.lastUrl : state.targetUrl;
     browser = await browserManager.createSession(input.sessionId, target);
+    const owner = await findUserById(input.userId);
+    rememberPrivateTerms(browser.page, [owner?.name, owner?.email]);
     await emitEvent(supabase, input.sessionId, {
       userId: input.userId,
       agent: "perception",

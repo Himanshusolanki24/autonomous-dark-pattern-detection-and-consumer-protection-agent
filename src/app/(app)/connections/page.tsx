@@ -2,21 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  Check,
-  Copy,
-  KeyRound,
-  Link2,
-  Loader2,
-  LogOut,
-  Play,
-  Plus,
-  Puzzle,
-  ShieldCheck,
-  Trash2,
-} from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Check, Copy, Plus, Trash2 } from "lucide-react";
+import { EXTENSION } from "@/components/site/links";
 import { PageHeader } from "@/components/ui/case";
 import { Button } from "@/components/ui/button";
+import { Glow } from "@/components/ui/glow";
 import { ApiError } from "@/lib/api";
 import { startCancellation } from "@/lib/services/taskService";
 import {
@@ -25,16 +16,13 @@ import {
   removeSubscription,
   type SubscriptionAccount,
 } from "@/lib/services/subscriptionService";
-import {
-  createPairingCode,
-  fetchMe,
-  signOut,
-  type AuthUser,
-  type PairingCode,
-} from "@/lib/services/authService";
+import { createPairingCode, type PairingCode } from "@/lib/services/authService";
 import { cn } from "@/lib/utils";
 
-const CURRENCIES = ["INR", "USD", "EUR", "GBP"] as const;
+const SYMBOL: Record<string, string> = { INR: "₹", USD: "$", EUR: "€", GBP: "£" };
+
+const FIELD =
+  "mt-1.5 block h-12 w-full rounded-2xl border border-border-strong bg-transparent px-4 font-normal placeholder:text-zinc-400 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15";
 
 const EMPTY_FORM = {
   serviceName: "",
@@ -55,27 +43,11 @@ function splitCode(code: string): string {
   return `${code.slice(0, 4)}-${code.slice(4)}`;
 }
 
-function statusTone(status: SubscriptionAccount["status"]): string {
-  switch (status) {
-    case "active":
-      return "border-emerald-200 bg-success-soft text-emerald-700";
-    case "cancelling":
-      return "border-amber-200 bg-warning-soft text-amber-700";
-    case "cancelled":
-      return "border-border bg-zinc-100 text-zinc-500";
-    default:
-      return "border-border bg-zinc-50 text-zinc-600";
-  }
-}
-
 export default function ConnectionsPage() {
   const router = useRouter();
-  const [me, setMe] = useState<AuthUser | null>(null);
-  const [authRequired, setAuthRequired] = useState(false);
   const [accounts, setAccounts] = useState<SubscriptionAccount[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
 
   const [pairing, setPairing] = useState<PairingCode | null>(null);
   const [pairingBusy, setPairingBusy] = useState(false);
@@ -89,10 +61,7 @@ export default function ConnectionsPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [meRes, subsRes] = await Promise.all([fetchMe(), fetchSubscriptions()]);
-      setMe(meRes.user);
-      setAuthRequired(meRes.authRequired);
-      setAccounts(subsRes);
+      setAccounts(await fetchSubscriptions());
       setError(null);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
@@ -152,7 +121,6 @@ export default function ConnectionsPage() {
       setAccounts((prev) => [created, ...prev]);
       setForm(EMPTY_FORM);
       setShowAdd(false);
-      setNotice(`${created.serviceName} added. The extension will see it on your next sync.`);
     } catch (err) {
       setError(messageOf(err));
     } finally {
@@ -190,321 +158,175 @@ export default function ConnectionsPage() {
     }
   };
 
-  const doSignOut = async (allDevices: boolean) => {
-    try {
-      await signOut(allDevices);
-      router.push("/sign-in");
-      router.refresh();
-    } catch (err) {
-      setError(messageOf(err));
-    }
-  };
+  const field = (key: keyof typeof EMPTY_FORM) => ({
+    value: form[key],
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm({ ...form, [key]: e.target.value }),
+    className: FIELD,
+  });
 
   return (
-    <div className="max-w-4xl space-y-5">
-      <PageHeader
-        eyebrow="Workspace"
-        title="Connections"
-        lede="Connect the Chrome/Edge extension to this account and keep the subscriptions you want TrapKiller to watch in one place."
-      />
+    <div className="space-y-3.5">
+      <PageHeader title="Subscriptions" lede="Everything you pay for, in one place. Pick one and leave it.">
+        <Button size="lg" onClick={() => setShowAdd((open) => !open)} aria-expanded={showAdd}>
+          <Plus size={18} className={cn("transition-transform duration-300", showAdd && "rotate-45")} aria-hidden="true" />
+          {showAdd ? "Close" : "Add subscription"}
+        </Button>
+      </PageHeader>
 
       {error && (
-        <div role="alert" className="rounded-xl border border-red-200 bg-danger-soft px-4 py-3 text-[13px] text-red-700">
+        <p role="alert" className="rounded-2xl bg-danger-soft px-5 py-3.5 text-red-700">
           {error}
-        </div>
-      )}
-      {notice && (
-        <div role="status" className="rounded-xl border border-emerald-200 bg-success-soft px-4 py-3 text-[13px] text-emerald-800">
-          {notice}
-        </div>
+        </p>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        {/* ── Extension pairing ─────────────────── */}
-        <section className="panel overflow-hidden">
-          <div className="flex items-start gap-3 border-b border-border px-5 py-4">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand" aria-hidden="true">
-              <Puzzle className="h-4 w-4" />
-            </span>
-            <div>
-              <h2 className="font-display text-[14.5px] font-semibold">Browser extension</h2>
-              <p className="mt-0.5 text-[12px] leading-5 text-zinc-500">
-                Chrome and Edge. The extension gets a signed token — never your password.
-              </p>
-            </div>
-          </div>
-          <div className="px-5 py-4">
-            {pairing ? (
-              <div>
-                <p className="eyebrow text-[9.5px]">Connection code</p>
-                <div className="mt-2 flex items-center gap-2">
-                  <code className="flex-1 rounded-xl border border-border-strong bg-zinc-50 px-4 py-3 text-center font-mono text-[24px] font-bold tracking-[0.18em] text-foreground">
-                    {splitCode(pairing.code)}
-                  </code>
-                  <Button variant="outline" size="icon" onClick={() => void copyCode()} aria-label="Copy connection code">
-                    {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
-                  </Button>
-                </div>
-                <p className="mt-2 text-[11.5px] text-zinc-500">
-                  Single use. Expires at {new Date(pairing.expiresAt).toLocaleTimeString()}. Open the extension and paste it.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => void makeCode()}
-                  className="mt-2 text-[11.5px] font-medium text-brand hover:underline"
-                >
-                  Create a new code
-                </button>
+      <AnimatePresence initial={false}>
+        {showAdd && (
+          <motion.form
+            onSubmit={submitAccount}
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ type: "spring", stiffness: 260, damping: 30 }}
+            className="panel overflow-hidden"
+          >
+            <div className="grid gap-4 p-6 sm:grid-cols-2">
+              <label className="font-semibold">
+                Service
+                <input {...field("serviceName")} required maxLength={120} placeholder="Netflix" autoFocus />
+              </label>
+              <label className="font-semibold">
+                Account page
+                <input {...field("accountUrl")} required type="url" placeholder="https://www.netflix.com/account" />
+              </label>
+              <label className="font-semibold">
+                Plan <span className="font-normal text-zinc-500">(optional)</span>
+                <input {...field("planName")} maxLength={120} placeholder="Premium" />
+              </label>
+              <div className="grid grid-cols-[1fr_110px] gap-3">
+                <label className="font-semibold">
+                  Price <span className="font-normal text-zinc-500">(optional)</span>
+                  <input {...field("price")} maxLength={40} inputMode="decimal" placeholder="649" />
+                </label>
+                <label className="font-semibold">
+                  Currency
+                  <select {...field("currency")}>
+                    {["INR", "USD", "EUR", "GBP"].map((c) => (
+                      <option key={c}>{c}</option>
+                    ))}
+                  </select>
+                </label>
               </div>
-            ) : (
-              <div>
-                <p className="text-[12.5px] leading-5 text-zinc-600">
-                  Generate a one-time code, then paste it into the extension popup. Codes expire in 5 minutes.
-                </p>
-                <Button onClick={() => void makeCode()} disabled={pairingBusy} className="mt-3">
-                  {pairingBusy ? (
-                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <KeyRound className="h-4 w-4" aria-hidden="true" />
-                  )}
-                  {pairingBusy ? "Creating…" : "Create connection code"}
+              <div className="sm:col-span-2">
+                <Button type="submit" size="lg" disabled={saving}>
+                  {saving ? "Saving…" : "Save subscription"}
                 </Button>
               </div>
-            )}
-
-            <ol className="mt-5 space-y-2 border-t border-border pt-4 text-[12px] leading-5 text-zinc-600">
-              <li className="flex gap-2">
-                <span className="font-mono text-[10px] text-zinc-400">01</span>
-                <span>
-                  Open <code className="rounded bg-zinc-100 px-1 py-0.5 font-mono text-[10.5px]">chrome://extensions</code> (or{" "}
-                  <code className="rounded bg-zinc-100 px-1 py-0.5 font-mono text-[10.5px]">edge://extensions</code>), enable
-                  Developer mode, and choose <strong>Load unpacked</strong>.
-                </span>
-              </li>
-              <li className="flex gap-2">
-                <span className="font-mono text-[10px] text-zinc-400">02</span>
-                <span>
-                  Pick the <code className="rounded bg-zinc-100 px-1 py-0.5 font-mono text-[10.5px]">extension/</code> folder in
-                  this repository.
-                </span>
-              </li>
-              <li className="flex gap-2">
-                <span className="font-mono text-[10px] text-zinc-400">03</span>
-                <span>Open the extension, paste the code, and press Connect.</span>
-              </li>
-            </ol>
-          </div>
-        </section>
-
-        {/* ── Account ───────────────────────────── */}
-        <section className="panel overflow-hidden">
-          <div className="flex items-start gap-3 border-b border-border px-5 py-4">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-zinc-100 text-zinc-500" aria-hidden="true">
-              <ShieldCheck className="h-4 w-4" />
-            </span>
-            <div>
-              <h2 className="font-display text-[14.5px] font-semibold">Account security</h2>
-              <p className="mt-0.5 text-[12px] leading-5 text-zinc-500">
-                Salted scrypt hashes at rest, short-lived signed sessions in transit.
-              </p>
             </div>
-          </div>
-          <div className="px-5 py-4">
-            {loading ? (
-              <p className="flex items-center gap-2 text-[13px] text-zinc-500">
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Loading account…
-              </p>
-            ) : (
-              <>
-                <p className="eyebrow text-[9.5px]">Signed in as</p>
-                <p className="mt-1 text-[14px] font-semibold">{me?.name || "TrapKiller user"}</p>
-                <p className="font-mono text-[12px] text-zinc-500">{me?.email ?? "unknown"}</p>
-
-                <div className="mt-4 rounded-xl border border-border bg-zinc-50/70 p-3 text-[11.5px] leading-5 text-zinc-600">
-                  <p className="flex items-center gap-1.5 font-medium text-foreground">
-                    <Link2 className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
-                    How the extension authenticates
-                  </p>
-                  <p className="mt-1">
-                    The connection code is exchanged once for a 7-day JWT. The extension sends it as a bearer token; the app
-                    checks the signature and the account&apos;s token version on every request. Passwords are never stored or
-                    sent to the extension.
-                  </p>
-                </div>
-
-                <div className="mt-4 flex flex-wrap gap-2 border-t border-border pt-4">
-                  <Button variant="outline" size="sm" onClick={() => void doSignOut(false)}>
-                    <LogOut className="h-3.5 w-3.5" aria-hidden="true" /> Sign out
-                  </Button>
-                  <Button variant="ghost" size="sm" onClick={() => void doSignOut(true)}>
-                    Sign out everywhere
-                  </Button>
-                </div>
-                {!authRequired && (
-                  <p className="mt-2 text-[11px] text-zinc-400">
-                    Local development: auth is optional, so this is the shared demo account.
-                  </p>
-                )}
-              </>
-            )}
-          </div>
-        </section>
-      </div>
-
-      {/* ── Subscription accounts ───────────────── */}
-      <section className="panel overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
-          <div>
-            <h2 className="font-display text-[14.5px] font-semibold">Subscription accounts</h2>
-            <p className="mt-0.5 text-[12px] text-zinc-500">
-              {accounts.length === 0
-                ? "Add the services you pay for. The extension can add them too."
-                : `${accounts.length} account${accounts.length === 1 ? "" : "s"} linked to this workspace.`}
-            </p>
-          </div>
-          <Button size="sm" onClick={() => setShowAdd((v) => !v)}>
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            Add account
-          </Button>
-        </div>
-
-        {showAdd && (
-          <form onSubmit={(e) => void submitAccount(e)} className="border-b border-border bg-zinc-50/50 px-5 py-4">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <label className="text-[12px] font-medium">
-                Service name
-                <input
-                  required
-                  value={form.serviceName}
-                  onChange={(e) => setForm({ ...form, serviceName: e.target.value })}
-                  placeholder="Netflix"
-                  className="mt-1 h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-[13px] focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15"
-                />
-              </label>
-              <label className="text-[12px] font-medium">
-                Account page
-                <input
-                  required
-                  value={form.accountUrl}
-                  onChange={(e) => setForm({ ...form, accountUrl: e.target.value })}
-                  placeholder="https://netflix.com/account"
-                  className="mt-1 h-10 w-full rounded-lg border border-border-strong bg-surface px-3 font-mono text-[12.5px] focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15"
-                />
-              </label>
-              <label className="text-[12px] font-medium">
-                Account email <span className="font-normal text-zinc-400">(optional)</span>
-                <input
-                  type="email"
-                  value={form.accountEmail}
-                  onChange={(e) => setForm({ ...form, accountEmail: e.target.value })}
-                  placeholder="you@example.com"
-                  className="mt-1 h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-[13px] focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15"
-                />
-              </label>
-              <label className="text-[12px] font-medium">
-                Plan <span className="font-normal text-zinc-400">(optional)</span>
-                <input
-                  value={form.planName}
-                  onChange={(e) => setForm({ ...form, planName: e.target.value })}
-                  placeholder="Premium"
-                  className="mt-1 h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-[13px] focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15"
-                />
-              </label>
-              <label className="text-[12px] font-medium">
-                Price <span className="font-normal text-zinc-400">(optional)</span>
-                <input
-                  value={form.price}
-                  onChange={(e) => setForm({ ...form, price: e.target.value })}
-                  placeholder="649"
-                  className="mt-1 h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-[13px] focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15"
-                />
-              </label>
-              <label className="text-[12px] font-medium">
-                Currency
-                <select
-                  value={form.currency}
-                  onChange={(e) => setForm({ ...form, currency: e.target.value })}
-                  className="mt-1 h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-[13px] focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15"
-                >
-                  {CURRENCIES.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <div className="mt-3 flex justify-end gap-2">
-              <Button type="button" variant="ghost" size="sm" onClick={() => setShowAdd(false)}>
-                Cancel
-              </Button>
-              <Button type="submit" size="sm" disabled={saving}>
-                {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
-                {saving ? "Saving…" : "Save account"}
-              </Button>
-            </div>
-          </form>
+          </motion.form>
         )}
+      </AnimatePresence>
 
-        {loading ? (
-          <p className="flex items-center gap-2 px-5 py-6 text-[13px] text-zinc-500">
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Loading accounts…
+      {loading ? (
+        <div className="panel h-40 animate-pulse" aria-label="Loading" />
+      ) : accounts.length === 0 ? (
+        <div className="panel px-6 py-16 text-center">
+          <p className="text-[24px] font-semibold tracking-[-0.03em]">What are you paying for?</p>
+          <p className="mx-auto mt-2 max-w-md text-balance text-zinc-500">
+            Add the first one here, or open its account page and add it from the extension.
           </p>
-        ) : accounts.length === 0 ? (
-          <div className="px-5 py-10 text-center">
-            <p className="font-display text-[16px] font-semibold">No subscription accounts yet</p>
-            <p className="mx-auto mt-1 max-w-sm text-[12.5px] leading-5 text-zinc-500">
-              Add one here, or browse to an account page with the extension installed and choose “Add account”.
-            </p>
-          </div>
-        ) : (
-          <ul className="divide-y divide-border">
-            {accounts.map((account) => (
-              <li key={account.id} className="flex flex-wrap items-center gap-3 px-5 py-4">
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-[13.5px] font-semibold">{account.serviceName}</p>
-                    <span className={cn("rounded-full border px-2 py-0.5 text-[10px] font-semibold capitalize", statusTone(account.status))}>
-                      {account.status}
-                    </span>
-                  </div>
-                  <p className="mt-0.5 truncate font-mono text-[11px] text-zinc-400">{account.domain}</p>
-                  <p className="mt-1 text-[11.5px] text-zinc-500">
-                    {[account.accountEmail, account.planName, account.price ? `${account.currency} ${account.price}` : null]
-                      .filter(Boolean)
-                      .join(" · ") || "No plan details"}
-                  </p>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  {account.status !== "cancelled" && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={busyId === account.id}
-                      onClick={() => void cancelWithAgent(account)}
-                    >
-                      {busyId === account.id ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                      ) : (
-                        <Play className="h-3.5 w-3.5" aria-hidden="true" />
+        </div>
+      ) : (
+        <ul className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
+          <AnimatePresence initial={false}>
+            {accounts.map((account, i) => {
+              const off = account.status === "cancelled";
+              return (
+                <motion.li
+                  key={account.id}
+                  layout
+                  initial={{ opacity: 0, y: 24 }}
+                  animate={{ opacity: 1, y: 0, transition: { type: "spring", stiffness: 190, damping: 24, delay: Math.min(i, 8) * 0.05 } }}
+                  exit={{ opacity: 0, scale: 0.92 }}
+                >
+                  <Glow className="flex h-full flex-col justify-between gap-7 p-5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h2 className={cn("truncate text-[21px] font-semibold tracking-[-0.03em]", off && "text-zinc-500 line-through decoration-marker decoration-2")}>
+                          {account.serviceName}
+                        </h2>
+                        <p className="truncate text-zinc-500">{account.planName ?? account.domain}</p>
+                      </div>
+                      {account.price && (
+                        <p className={cn("shrink-0 text-[21px] font-semibold tracking-[-0.03em]", off && "text-zinc-500")}>
+                          {SYMBOL[account.currency] ?? `${account.currency} `}
+                          {Number(account.price) ? Number(account.price).toLocaleString("en-IN") : account.price}
+                        </p>
                       )}
-                      Cancel with agent
-                    </Button>
-                  )}
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    aria-label={`Remove ${account.serviceName}`}
-                    disabled={busyId === account.id}
-                    onClick={() => void deleteAccount(account)}
-                  >
-                    <Trash2 className="h-4 w-4 text-zinc-400" aria-hidden="true" />
-                  </Button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {off ? (
+                        <p className="flex flex-1 items-center gap-2 font-semibold text-brand">
+                          <Check size={18} strokeWidth={3} aria-hidden="true" /> Cancelled
+                        </p>
+                      ) : (
+                        <Button className="flex-1" disabled={busyId !== null} onClick={() => void cancelWithAgent(account)}>
+                          {busyId === account.id ? "Starting…" : account.status === "cancelling" ? "Try again" : "Cancel it"}
+                        </Button>
+                      )}
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        disabled={busyId !== null}
+                        onClick={() => void deleteAccount(account)}
+                        aria-label={`Remove ${account.serviceName} from this list`}
+                      >
+                        <Trash2 size={17} />
+                      </Button>
+                    </div>
+                  </Glow>
+                </motion.li>
+              );
+            })}
+          </AnimatePresence>
+        </ul>
+      )}
+
+      <section className="panel grid gap-8 p-6 sm:p-8 lg:grid-cols-[1.1fr_1fr] lg:items-center">
+        <div>
+          <h2 className="text-[26px] font-semibold leading-tight tracking-[-0.035em]">Cancel in your own browser</h2>
+          <p className="mt-2 max-w-md text-zinc-500">
+            The agent on this website uses a browser on our server, which is not signed in to your accounts. The extension
+            works in your tab, where you already are. Connect it to share this list.
+          </p>
+          <a href={EXTENSION} target="_blank" rel="noreferrer" className="mt-4 inline-block font-semibold text-brand hover:underline">
+            Get the extension
+          </a>
+        </div>
+        <div className="rounded-[22px] bg-[#101114] p-5">
+          {pairing ? (
+            <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}>
+              <p className="text-zinc-500">Your one-time code</p>
+              <div className="mt-1 flex items-center justify-between gap-3">
+                <code className="select-all font-sans text-[34px] font-bold tracking-[-0.01em] text-brand">{splitCode(pairing.code)}</code>
+                <Button variant="outline" onClick={() => void copyCode()}>
+                  {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+                  {copied ? "Copied" : "Copy"}
+                </Button>
+              </div>
+              <p className="mt-2 text-zinc-500">
+                In the extension, open Accounts and settings and paste it. It works until{" "}
+                {new Date(pairing.expiresAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.
+              </p>
+            </motion.div>
+          ) : (
+            <>
+              <p className="text-zinc-500">Already have it? Connect it with a code that works once, for 5 minutes.</p>
+              <Button className="mt-4 w-full" size="lg" variant="outline" disabled={pairingBusy} onClick={() => void makeCode()}>
+                {pairingBusy ? "Making a code…" : "Make a connection code"}
+              </Button>
+            </>
+          )}
+        </div>
       </section>
     </div>
   );

@@ -7,7 +7,7 @@
 
 export const DEFAULT_APP_URL = "http://localhost:3000";
 
-const KEYS = ["appUrl", "token", "user", "expiresAt", "activeSessionId"];
+const KEYS = ["appUrl", "token", "user", "expiresAt"];
 
 export class ApiError extends Error {
   constructor(message, status = 0, code = "NETWORK_ERROR") {
@@ -51,7 +51,6 @@ export async function getStore() {
     token: data.token || null,
     user: data.user || null,
     expiresAt: data.expiresAt || null,
-    activeSessionId: data.activeSessionId || null,
   };
 }
 
@@ -69,7 +68,7 @@ export async function saveSession(session, appUrl) {
 }
 
 export async function clearSession() {
-  await chrome.storage.local.remove(["token", "user", "expiresAt", "activeSessionId"]);
+  await chrome.storage.local.remove(["token", "user", "expiresAt"]);
 }
 
 /** Returns the stored session, or null when it is missing or expired. */
@@ -170,10 +169,6 @@ export async function signInWithPassword(email, password, appUrl) {
   return session;
 }
 
-export async function fetchMe() {
-  return request("/api/auth/me");
-}
-
 export async function listSubscriptions() {
   const data = await request("/api/subscriptions");
   return (data && data.subscriptions) || [];
@@ -191,63 +186,11 @@ export async function removeSubscription(id) {
   return request(`/api/subscriptions/${encodeURIComponent(id)}`, { method: "DELETE" });
 }
 
-export async function startRun({ goal, targetUrl, subscriptionId }) {
-  const isCancel = goal === "cancel_subscription";
-  return request(isCancel ? "/api/cancellations" : "/api/agent/start", {
-    method: "POST",
-    headers: { "Idempotency-Key": crypto.randomUUID() },
-    body: {
-      goal,
-      targetUrl,
-      source: "extension",
-      ...(subscriptionId ? { subscriptionId } : {}),
-    },
-  });
+export async function markCancelled(id) {
+  return request(`/api/subscriptions/${encodeURIComponent(id)}`, { method: "PATCH", body: { status: "cancelled" } });
 }
 
-export async function startCancellation({ targetUrl, subscriptionId }) {
-  return startRun({ goal: "cancel_subscription", targetUrl, subscriptionId });
-}
-
-export async function startInspection({ targetUrl }) {
-  return startRun({ goal: "detect_dark_patterns", targetUrl });
-}
-
-export async function fetchSession(sessionId) {
-  return request(`/api/agent/${encodeURIComponent(sessionId)}`);
-}
-
-export async function fetchEvents(sessionId) {
-  const data = await request(`/api/agent/${encodeURIComponent(sessionId)}/events`);
-  return (data && data.events) || [];
-}
-
-export async function approveSession(sessionId) {
-  return request(`/api/agent/${encodeURIComponent(sessionId)}/approve`, { method: "POST" });
-}
-
-export async function rejectSession(sessionId) {
-  return request(`/api/agent/${encodeURIComponent(sessionId)}/reject`, { method: "POST" });
-}
-
-export async function stopSession(sessionId) {
-  return request(`/api/agent/${encodeURIComponent(sessionId)}/stop`, { method: "POST" });
-}
-
-export function domainOf(rawUrl) {
-  try {
-    return new URL(rawUrl).hostname.toLowerCase().replace(/^www\./, "");
-  } catch {
-    return String(rawUrl || "").toLowerCase();
-  }
-}
-
-export function serviceNameFrom(url, title) {
-  const cleanTitle = String(title || "")
-    .split(/[|\u2013\u2014-]/)[0]
-    .replace(/\s+/g, " ")
-    .trim();
-  if (cleanTitle.length >= 2 && cleanTitle.length <= 60) return cleanTitle;
-  const domain = domainOf(url);
-  return domain ? domain.charAt(0).toUpperCase() + domain.slice(1) : "Subscription";
+/** Sends button names only, and only after the person pressed "Send these names". */
+export async function suggestButton(names) {
+  return request("/api/agent/suggest", { method: "POST", body: { names } });
 }

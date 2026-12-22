@@ -1,9 +1,9 @@
 "use client";
 
+import { plainStep } from "@/lib/plain-step";
 import { api } from "@/lib/api";
 import type { ActivityRecord, CancellationTask } from "@/lib/types";
 import { hostnameOf } from "@/lib/utils";
-import { demoTasks, demoActivity } from "@/lib/data";
 import { STAGE_MAP } from "@/lib/services/agentService";
 
 export interface BackendTask {
@@ -37,15 +37,16 @@ const TASK_STATUS_MAP: Record<string, CancellationTask["status"]> = {
   failed: "failed",
   cancelled: "failed",
   waiting: "waiting",
+  approval_required: "approval",
 };
 
 const EVENT_STATUS_MAP: Record<string, ActivityRecord["status"]> = {
-  running: "warning",
+  running: "success",
   completed: "success",
   approval_required: "warning",
   failed: "error",
   cancelled: "error",
-  pending: "warning",
+  pending: "success",
 };
 
 function mapTask(t: BackendTask): CancellationTask {
@@ -56,6 +57,7 @@ function mapTask(t: BackendTask): CancellationTask {
     plan: "Subscription",
     price: "—",
     domain,
+    sessionId: t.sessionId,
     status: TASK_STATUS_MAP[t.status] ?? "running",
     createdAt: t.requestedAt ?? t.startedAt ?? new Date().toISOString(),
     completedAt: t.completedAt ?? undefined,
@@ -64,30 +66,22 @@ function mapTask(t: BackendTask): CancellationTask {
 }
 
 export async function fetchTasks(): Promise<CancellationTask[]> {
-  try {
-    const res = await api.get<{ tasks: BackendTask[] }>("/api/cancellations");
-    return (res.tasks ?? []).map(mapTask);
-  } catch {
-    return demoTasks.map((t) => ({ ...t }));
-  }
+  const res = await api.get<{ tasks: BackendTask[] }>("/api/cancellations");
+  return (res.tasks ?? []).map(mapTask);
 }
 
 export async function fetchActivity(): Promise<ActivityRecord[]> {
-  try {
-    const res = await api.get<{ items: BackendActivityItem[] }>("/api/activity?limit=50");
-    return (res.items ?? [])
-      .filter((a) => a.agent)
-      .map((a) => ({
-        id: a.id,
-        timestamp: a.timestamp,
-        agent: STAGE_MAP[a.agent ?? ""] ?? "perception",
-        event: a.message,
-        website: a.website ?? "unknown",
-        status: EVENT_STATUS_MAP[a.status ?? ""] ?? "success",
-      }));
-  } catch {
-    return demoActivity.map((a) => ({ ...a }));
-  }
+  const res = await api.get<{ items: BackendActivityItem[] }>("/api/activity?limit=100");
+  return (res.items ?? [])
+    .filter((a) => a.agent)
+    .map((a) => ({
+      id: a.id,
+      timestamp: a.timestamp,
+      agent: STAGE_MAP[a.agent ?? ""] ?? "perception",
+      event: plainStep(a.message),
+      website: a.website ?? "unknown",
+      status: EVENT_STATUS_MAP[a.status ?? ""] ?? "success",
+    }));
 }
 
 export interface StartCancellationInput {

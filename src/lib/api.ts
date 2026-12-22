@@ -3,12 +3,6 @@
 /** API base. Same-origin by default (UI and API are one Next.js app); override only for a split deploy. */
 export const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 
-/** The built-in StreamVault test site, served by this app at /demo-target. */
-export function demoTargetUrl(): string {
-  const origin = typeof window === "undefined" ? "http://localhost:3000" : window.location.origin;
-  return `${origin}/demo-target/account`;
-}
-
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -85,9 +79,12 @@ export const api = {
   get: <T>(path: string) => request<T>(path),
   post: <T>(path: string, body?: unknown, headers?: Record<string, string>) =>
     request<T>(path, { method: "POST", body: body ? JSON.stringify(body) : undefined, headers }),
+  put: <T>(path: string, body?: unknown) =>
+    request<T>(path, { method: "PUT", body: body ? JSON.stringify(body) : undefined }),
   patch: <T>(path: string, body: unknown) =>
     request<T>(path, { method: "PATCH", body: JSON.stringify(body) }),
-  delete: <T>(path: string) => request<T>(path, { method: "DELETE" }),
+  delete: <T>(path: string, body?: unknown) =>
+    request<T>(path, { method: "DELETE", ...(body === undefined ? {} : { body: JSON.stringify(body) }) }),
 };
 
 export function isUnauthed(err: unknown): boolean {

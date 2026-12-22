@@ -1,5 +1,6 @@
 "use client";
 
+import { plainStep } from "@/lib/plain-step";
 import { api } from "@/lib/api";
 import { WHY_IT_MATTERS } from "@/lib/constants";
 import { useAgentStore } from "@/stores/agent-store";
@@ -37,6 +38,8 @@ export interface BackendDetection {
 export interface AgentSessionDetail {
   id: string;
   goal: string;
+  /** The subscription this run cancels, when it is one the user added. */
+  service: string | null;
   status: string;
   currentStage: AgentId | null;
   targetUrl: string;
@@ -142,7 +145,7 @@ export function mapEvent(ev: BackendEvent): AgentEvent {
     id: ev.id,
     timestamp: ev.createdAt ?? nowIso(),
     agent: STAGE_MAP[ev.agent ?? ""] ?? "planning",
-    message: ev.message,
+    message: plainStep(ev.message),
     status: EVENT_STATUS_MAP[ev.status ?? ""] ?? "running",
     metadata: (ev.metadata ?? {}) as AgentEvent["metadata"],
   };

@@ -52,6 +52,7 @@ always resumable from any instance.
 
 ## Production checklist
 
+- [ ] `NEXT_PUBLIC_APP_URL` is the final address (passkeys are tied to it)
 - [ ] Migrations applied (`supabase/migrations/`) and `types/database.ts` in sync
 - [ ] `npx playwright install chromium` run on the deploy target
 - [ ] Rate-limit buckets are in-memory (per instance) — fine for MVP

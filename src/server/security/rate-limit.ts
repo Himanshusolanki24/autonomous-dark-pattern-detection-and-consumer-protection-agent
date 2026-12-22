@@ -13,6 +13,7 @@ export interface RateLimitConfig {
 
 export const DEFAULT_RATE_LIMITS: Record<string, RateLimitConfig> = {
   agentStart: { limit: 10, windowMs: 60 * 60 * 1000 }, // 10/hour
+  agentSuggest: { limit: 60, windowMs: 60 * 60 * 1000 }, // button-name help for the extension
   scanner: { limit: 30, windowMs: 60 * 60 * 1000 }, // 30/hour
   screenshot: { limit: 120, windowMs: 60 * 60 * 1000 }, // 120/hour for live preview
   feedback: { limit: 120, windowMs: 60 * 60 * 1000 }, // 120/hour
@@ -20,6 +21,7 @@ export const DEFAULT_RATE_LIMITS: Record<string, RateLimitConfig> = {
   tinyfishSearch: { limit: 60, windowMs: 60 * 60 * 1000 }, // 60/hour
   tinyfishAgent: { limit: 10, windowMs: 60 * 60 * 1000 }, // 10/hour: each run costs TinyFish credits
   authLogin: { limit: 10, windowMs: 15 * 60 * 1000 }, // 10 attempts / 15 min
+  passkey: { limit: 60, windowMs: 15 * 60 * 1000 }, // passkey prompts per IP
   authRegister: { limit: 5, windowMs: 60 * 60 * 1000 }, // 5 sign-ups / hour per IP
   authPairing: { limit: 12, windowMs: 60 * 60 * 1000 }, // generate connection codes
   authPair: { limit: 10, windowMs: 15 * 60 * 1000 }, // redeem a connection code

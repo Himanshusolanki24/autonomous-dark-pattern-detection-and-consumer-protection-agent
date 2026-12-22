@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { BrowserState, PatternType } from "@/lib/types";
+import type { BrowserState } from "@/lib/types";
 import { BrowserToolbar } from "./BrowserToolbar";
 import { PagePreview } from "./PagePreview";
 
@@ -13,11 +13,9 @@ function normalizeUrl(u: string): string {
 
 export function BrowserFrame({
   browser,
-  onElementClick,
   header,
 }: {
   browser: BrowserState;
-  onElementClick?: (pattern: PatternType) => void;
   header?: React.ReactNode;
 }) {
   // Paste-a-URL navigation: a local override wins only while the parent's url is the one it
@@ -30,7 +28,7 @@ export function BrowserFrame({
       {header}
       <BrowserToolbar key={effUrl} url={effUrl} onNavigate={(u) => setOverride({ on: browser.url, url: normalizeUrl(u) })} />
       <div className="max-h-[520px] overflow-y-auto">
-        <PagePreview browser={{ ...browser, url: effUrl }} onElementClick={onElementClick} />
+        <PagePreview browser={{ ...browser, url: effUrl }} />
       </div>
     </div>
   );

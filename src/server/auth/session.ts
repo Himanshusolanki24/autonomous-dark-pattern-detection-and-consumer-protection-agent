@@ -13,7 +13,7 @@
 import { randomBytes } from "node:crypto";
 import { headers } from "next/headers";
 import type { NextResponse } from "next/server";
-import { AuthenticationError, AuthorizationError } from "@/server/security/errors";
+import { AppError, AuthenticationError, AuthorizationError } from "@/server/security/errors";
 import {
   DEMO_USER_EMAIL,
   DEMO_USER_ID,
@@ -46,30 +46,21 @@ interface AuthState {
   source: AuthSource | null;
   tokenPresent: boolean;
   invalid: boolean;
+  /** Seconds since the epoch, for a signed-in account. */
+  issuedAt?: number;
 }
 
-/** Auth is mandatory in production; local dev keeps the zero-setup demo flow. */
+/** Everyone signs in. AUTH_REQUIRED=false is for scripts and tests on one machine. */
 export function authRequired(): boolean {
-  if (process.env.AUTH_REQUIRED === "true") return true;
-  if (process.env.AUTH_REQUIRED === "false") return false;
-  return process.env.NODE_ENV === "production";
-}
-
-/** One-click demo sign-in. Off in production unless explicitly enabled. */
-export function demoLoginEnabled(): boolean {
-  if (process.env.DEMO_LOGIN_ENABLED === "true") return true;
-  if (process.env.DEMO_LOGIN_ENABLED === "false") return false;
-  return process.env.NODE_ENV !== "production";
+  return process.env.AUTH_REQUIRED !== "false";
 }
 
 export function publicAuthConfig(): {
   authRequired: boolean;
-  demoEnabled: boolean;
   appUrl: string | null;
 } {
   return {
     authRequired: authRequired(),
-    demoEnabled: demoLoginEnabled(),
     appUrl: process.env.NEXT_PUBLIC_APP_URL ?? null,
   };
 }
@@ -182,7 +173,7 @@ async function resolveAuth(req?: Request): Promise<AuthState> {
     return { user: null, source, tokenPresent: true, invalid: true };
   }
 
-  return { user: toAuthedUser(row), source, tokenPresent: true, invalid: false };
+  return { user: toAuthedUser(row), source, tokenPresent: true, invalid: false, issuedAt: claims.iat };
 }
 
 /** Server components: current user or null (never throws for a missing session). */
@@ -245,6 +236,25 @@ export async function requireUser(req?: Request): Promise<AuthedUser> {
   }
 
   return state.user;
+}
+
+/** Like requireUser, but not for the shared demo account. */
+export async function requireAccount(req: Request): Promise<AuthedUser> {
+  const user = await requireUser(req);
+  if (user.id === DEMO_USER_ID) throw new AuthorizationError("The shared demo account cannot be changed.");
+  return user;
+}
+
+const RECENT_SECONDS = 10 * 60;
+
+/** For changes to how the account is opened: the person must have just signed in. */
+export async function requireRecentSignIn(req: Request): Promise<AuthedUser> {
+  const user = await requireAccount(req);
+  const { issuedAt } = await resolveAuth(req);
+  if (!issuedAt || Date.now() / 1000 - issuedAt > RECENT_SECONDS) {
+    throw new AppError("For your safety, sign in again first.", 403, "SIGN_IN_AGAIN", true);
+  }
+  return user;
 }
 
 export async function issueSession(row: AppUserRow): Promise<SessionBundle> {

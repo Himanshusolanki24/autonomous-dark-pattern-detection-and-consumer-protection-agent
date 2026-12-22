@@ -10,7 +10,8 @@ import { join } from "node:path";
 import type { Browser, BrowserContext, Page } from "playwright";
 import { SESSION_TIMEOUT_MS } from "@/types/agent";
 import { BrowserAutomationError } from "@/server/security/errors";
-import { validateTargetUrlSync } from "@/server/security/ssrf";
+import { installNavigationGuard } from "./navigation-guard";
+import { privateScreenshot } from "./private-screenshot";
 import {
   closeBrowserSession,
   createBrowserSession,
@@ -179,7 +180,7 @@ class BrowserManager {
         try {
           cloud = await this.getCloudBrowser(log);
           const context = await cloud.browser.newContext(contextOptions);
-          const page = await context.newPage();
+          const page = await this.guardedPage(context);
           return { context, page, via: "tinyfish", cloudSessionId: cloud.sessionId };
         } catch (err) {
           if (cloud && this.cloud === cloud) {
@@ -192,7 +193,20 @@ class BrowserManager {
       }
     }
     const context = await (await this.getBrowser()).newContext(contextOptions);
-    return { context, page: await context.newPage(), via: "local" };
+    return { context, page: await this.guardedPage(context, true), via: "local" };
+  }
+
+  /** Opens the context's page with the redirect guard on. No guard, no page. */
+  private async guardedPage(context: BrowserContext, local = false): Promise<Page> {
+    try {
+      const page = await context.newPage();
+      // Injected launchers are test doubles with no browser behind them.
+      if (this.useCloud) await installNavigationGuard(context, page, { local });
+      return page;
+    } catch (err) {
+      await context.close().catch(() => {});
+      throw err;
+    }
   }
 
   /** Create an isolated context for a session (no shared cookies/auth). */
@@ -207,19 +221,6 @@ class BrowserManager {
       const { context, page, via, cloudSessionId } = await this.pageFor(targetUrl, log);
       page.setDefaultNavigationTimeout(this.opts.navigationTimeoutMs);
       page.setDefaultTimeout(this.opts.actionTimeoutMs);
-
-      // Re-validate URLs on every navigation request to guard against redirects and late SSRF hops
-      if (typeof page.on === "function") {
-        page.on("request", (req) => {
-          if (req.isNavigationRequest()) {
-            try {
-              validateTargetUrlSync(req.url());
-            } catch (err) {
-              console.warn(`[security] SSRF guard intercepted navigation to ${req.url()}:`, (err as Error).message);
-            }
-          }
-        });
-      }
 
       const handle: BrowserSessionHandle = { sessionId, context, page, via, cloudSessionId };
       this.sessions.set(sessionId, handle);
@@ -275,7 +276,7 @@ class BrowserManager {
     try {
       // Bounded wait for images and styles; the session's own work comes first.
       await page.waitForLoadState("load", { timeout: 1_200 }).catch(() => {});
-      const buf = await page.screenshot({ type: "jpeg", quality: 72 });
+      const buf = await privateScreenshot(page, { type: "jpeg", quality: 72 });
       for (const raw of new Set(urls)) {
         let url: string;
         try {
@@ -312,7 +313,7 @@ class BrowserManager {
       await page.waitForLoadState("load", { timeout: 2_500 }).catch(() => {});
       await page.waitForTimeout(400);
       // The first screen as JPEG: far smaller and faster than a full-page PNG.
-      return await page.screenshot({ type: "jpeg", quality: 72 });
+      return await privateScreenshot(page, { type: "jpeg", quality: 72 });
     } finally {
       await context.close().catch(() => {});
     }

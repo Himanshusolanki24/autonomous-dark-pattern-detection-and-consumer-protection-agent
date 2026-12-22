@@ -25,8 +25,8 @@ export function DetectionOverlay({ pattern, onClose }: { pattern: DarkPattern | 
               <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-amber-700">Dark pattern detected</p>
-              <h4 className="font-display mt-0.5 text-[14px] font-semibold leading-snug text-foreground">
+              <p className=" text-[13px] text-amber-700">Dark pattern detected</p>
+              <h4 className="font-display mt-0.5 text-[15.5px] font-semibold leading-snug text-foreground">
                 {PATTERN_LABELS[pattern.type]}
               </h4>
             </div>
@@ -41,7 +41,7 @@ export function DetectionOverlay({ pattern, onClose }: { pattern: DarkPattern | 
 
           <div className="p-4">
             <div className="flex items-center justify-between gap-3">
-              <span className="shrink-0 font-mono text-[9.5px] uppercase tracking-[0.12em] text-zinc-400">
+              <span className="shrink-0 text-[13px] text-zinc-400">
                 Confidence
               </span>
               <ConfidenceBar
@@ -52,13 +52,13 @@ export function DetectionOverlay({ pattern, onClose }: { pattern: DarkPattern | 
             </div>
 
             <div className="mt-3">
-              <p className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-zinc-400">Why</p>
-              <blockquote className="mt-1 border-l-2 border-marker pl-3 text-[12.5px] leading-5 text-zinc-700">
+              <p className=" text-[13px] text-zinc-400">Why</p>
+              <blockquote className="mt-1 border-l-2 border-marker pl-3 text-[14.5px] leading-5 text-zinc-700">
                 {pattern.explanation}
               </blockquote>
             </div>
 
-            <p className="mt-3 text-[11.5px] leading-5 text-zinc-500">
+            <p className="mt-3 text-[13.5px] leading-5 text-zinc-500">
               Affects: <span className="font-medium text-zinc-700">{pattern.element}</span>
             </p>
 

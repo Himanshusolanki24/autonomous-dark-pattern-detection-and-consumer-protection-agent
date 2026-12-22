@@ -5,9 +5,10 @@
 // and stamps closed cases.
 
 import { useEffect } from "react";
-import { motion, useReducedMotion, useSpring, useTransform } from "framer-motion";
+import { motion, useSpring, useTransform } from "framer-motion";
 import { Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useReducedMotion } from "./use-reduced-motion";
 
 const SWEEP = [0.65, 0, 0.35, 1] as const;
 
@@ -25,6 +26,7 @@ export function Marker({
   return (
     <span className={cn("relative inline-block", className)}>
       <motion.span
+        key={reduce ? "still" : "moving"}
         aria-hidden="true"
         className="absolute -inset-x-1 bottom-[-0.02em] h-[0.22em] origin-left -rotate-[0.8deg] rounded-[3px] bg-gradient-to-r from-marker/90 via-marker to-marker/70"
         initial={reduce ? false : { scaleX: 0 }}
@@ -62,7 +64,7 @@ export function Window({
           <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]/80" />
           <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]/80" />
         </span>
-        <span className="flex min-w-0 flex-1 items-center gap-1.5 truncate rounded-lg border border-border bg-surface px-3 py-1 font-mono text-[11.5px] text-zinc-500">
+        <span className="flex min-w-0 flex-1 items-center gap-1.5 truncate rounded-lg border border-border bg-surface px-3 py-1 tabular-nums text-[13.5px] text-zinc-500">
           <Lock className="h-3 w-3 shrink-0 text-zinc-400" aria-hidden="true" />
           <span className="truncate">{url}</span>
         </span>
@@ -73,31 +75,13 @@ export function Window({
   );
 }
 
-/** Page heading: small mono eyebrow, large display title, short lede, action slot. */
-export function PageHeader({
-  title,
-  lede,
-  eyebrow,
-  children,
-}: {
-  title: React.ReactNode;
-  lede?: React.ReactNode;
-  eyebrow?: string;
-  children?: React.ReactNode;
-}) {
+/** Page heading: one large title, one plain sentence, and room for actions. */
+export function PageHeader({ title, lede, children }: { title: React.ReactNode; lede?: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-4">
+    <header className="flex flex-wrap items-end justify-between gap-5 px-2 pb-3 pt-5">
       <div className="max-w-2xl">
-        {eyebrow && (
-          <p className="eyebrow mb-2 flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
-            {eyebrow}
-          </p>
-        )}
-        <h1 className="font-display text-[32px] font-bold leading-[1.04] text-foreground sm:text-[40px]">
-          {title}
-        </h1>
-        {lede && <p className="mt-2.5 max-w-xl text-[15px] leading-relaxed text-zinc-500">{lede}</p>}
+        <h1 className="text-balance text-[38px] font-bold leading-[1.02] tracking-[-0.04em] text-foreground sm:text-[50px]">{title}</h1>
+        {lede && <p className="mt-3 max-w-xl text-pretty text-[18px] leading-normal text-zinc-500">{lede}</p>}
       </div>
       {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
     </header>
@@ -109,11 +93,12 @@ export function Stamp({ children, tone = "success" }: { children: React.ReactNod
   const reduce = useReducedMotion();
   return (
     <motion.span
+      key={reduce ? "still" : "moving"}
       initial={reduce ? false : { scale: 1.8, opacity: 0, rotate: -14 }}
       animate={{ scale: 1, opacity: 1, rotate: -7 }}
       transition={{ type: "spring", stiffness: 520, damping: 22, delay: 0.15 }}
       className={cn(
-        "font-display inline-block rounded-lg border-[3px] px-4 py-1.5 text-[22px] font-extrabold uppercase leading-none",
+        "font-display inline-block rounded-lg border-[3px] px-4 py-1.5 text-[22px] font-extrabold leading-none",
         tone === "success"
           ? "border-emerald-600/80 text-emerald-600"
           : "border-red-600/80 text-red-600"
@@ -155,9 +140,32 @@ export function Stat({
   } as const;
   return (
     <div className="rounded-2xl border border-border bg-surface p-4 shadow-card">
-      <p className="eyebrow text-[10px]">{label}</p>
+      <p className="font-medium text-zinc-500 text-[13px]">{label}</p>
       <p className={cn("font-display mt-2 text-[30px] font-bold leading-none tabular-nums", tones[tone])}>{value}</p>
-      {hint && <p className="mt-1.5 text-[12px] leading-snug text-zinc-500">{hint}</p>}
+      {hint && <p className="mt-1.5 text-[14px] leading-snug text-zinc-500">{hint}</p>}
     </div>
+  );
+}
+
+/** An empty page: what goes here, and what fills it. */
+export function EmptyPanel({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="panel px-6 py-16 text-center">
+      <p className="text-[24px] font-semibold tracking-[-0.03em]">{title}</p>
+      <p className="mx-auto mt-2 max-w-md text-zinc-500">{children}</p>
+    </div>
+  );
+}
+
+/** Shown while the graph database behind the "What it learned" pages is missing or asleep. */
+export function MemoryOff({ asleep }: { asleep: boolean }) {
+  return (
+    <EmptyPanel title={asleep ? "Its memory is asleep" : "Its memory is not connected"}>
+      {process.env.NODE_ENV === "production"
+        ? "Checking pages and cancelling still work."
+        : asleep
+          ? "Neo4j did not answer. Free databases pause when unused: resume yours at console.neo4j.io, then refresh."
+          : "Everything else still works. To turn this on, add the NEO4J_ keys to .env.local and restart the server."}
+    </EmptyPanel>
   );
 }

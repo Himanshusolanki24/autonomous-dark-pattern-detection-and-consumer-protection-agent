@@ -30,8 +30,16 @@ function isPrivateIPv4(ip: string): boolean {
 function isPrivateIPv6(ip: string): boolean {
   const lower = ip.toLowerCase();
   if (lower === "::1" || lower === "::") return true;
-  if (lower.startsWith("::ffff:") && isPrivateIPv4(lower.slice(7))) return true;
-  if (lower.startsWith("fe80:")) return true; // link-local
+  if (lower.startsWith("::ffff:")) {
+    // URL parsing rewrites ::ffff:127.0.0.1 as ::ffff:7f00:1, so read both forms.
+    const rest = lower.slice(7);
+    const hex = /^([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(rest);
+    const v4 = hex
+      ? [hex[1], hex[2]].flatMap((h) => [parseInt(h, 16) >> 8, parseInt(h, 16) & 255]).join(".")
+      : rest;
+    if (isPrivateIPv4(v4)) return true;
+  }
+  if (/^fe[89ab]/.test(lower)) return true; // link-local fe80::/10
   if (lower.startsWith("fc") || lower.startsWith("fd")) return true; // ULA
   return false;
 }
@@ -43,8 +51,13 @@ export function isPrivateAddress(ip: string): boolean {
   return true; // malformed — treat as unsafe
 }
 
+/** 169.254/16 holds the cloud metadata service. No target ever needs it, dev included. */
+function isLinkLocal(ip: string): boolean {
+  return /^(?:::ffff:)?169\.254\./i.test(ip) || /^::ffff:a9fe:/i.test(ip) || /^fe[89ab]/i.test(ip);
+}
+
 /** Dev-only affordance: allow loopback targets for the self-hosted demo site. */
-function devAllows(): boolean {
+export function privateTargetsAllowed(): boolean {
   return process.env.SUPABASE_DEV_MODE !== "false" && !process.env.VERCEL;
 }
 
@@ -52,6 +65,7 @@ function isLoopbackHost(hostname: string): boolean {
   const host = hostname.toLowerCase();
   return (
     BLOCKED_HOSTNAMES.includes(host as (typeof BLOCKED_HOSTNAMES)[number]) ||
+    host.endsWith(".localhost") ||
     host === "127.0.0.1" ||
     host === "::1"
   );
@@ -78,16 +92,18 @@ export async function validateTargetUrl(raw: string): Promise<URL> {
   if (url.username || url.password) {
     throw new ValidationError("URL credentials are not allowed");
   }
-  if (isLoopbackHost(url.hostname)) {
-    if (!devAllows()) {
+  // "[::1]" and "localhost." are the same places as "::1" and "localhost".
+  const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, "").replace(/\.$/, "");
+  if (isLinkLocal(host)) throw new ValidationError("Private IP addresses are not allowed");
+  if (isLoopbackHost(host)) {
+    if (!privateTargetsAllowed()) {
       throw new ValidationError("Loopback hostnames are not allowed");
     }
     return url;
   }
 
-  const host = url.hostname.toLowerCase();
   if (isIP(host) !== 0 && isPrivateAddress(host)) {
-    if (!devAllows()) {
+    if (!privateTargetsAllowed()) {
       throw new ValidationError("Private IP addresses are not allowed");
     }
     return url;
@@ -97,10 +113,8 @@ export async function validateTargetUrl(raw: string): Promise<URL> {
   try {
     const records = await lookup(host, { all: true });
     for (const { address } of records) {
-      if (isPrivateAddress(address)) {
-        if (!devAllows()) {
-          throw new ValidationError("Resolved address is not public");
-        }
+      if (isLinkLocal(address) || (isPrivateAddress(address) && !privateTargetsAllowed())) {
+        throw new ValidationError("Resolved address is not public");
       }
     }
   } catch (err) {

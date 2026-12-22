@@ -12,6 +12,8 @@ import { checkRateLimit } from "@/server/security/rate-limit";
 import { validateTargetUrl } from "@/server/security/ssrf";
 import { browserManager } from "@/server/browser/manager";
 import { perceive } from "@/server/browser/perception";
+import { assertNavigationAllowed } from "@/server/browser/navigation-guard";
+import { redactText } from "@/server/security/redact";
 import { classifyPage } from "@/server/detection/classifier";
 import { MAX_VISIBLE_TEXT } from "@/server/browser/perception";
 import {
@@ -45,11 +47,14 @@ export const POST = api(async (req: Request) => {
   }
 
   try {
-    await browser.page.goto(url.toString(), { waitUntil: "domcontentloaded" });
+    await browser.page.goto(url.toString(), { waitUntil: "domcontentloaded" }).catch((err) => {
+      assertNavigationAllowed(browser.page);
+      throw err;
+    });
     await browser.page.waitForTimeout(1200);
 
     const perception = await perceive(browser.page);
-    const fetchedText = (await fetched).map((p) => p.text).join("\n").trim();
+    const fetchedText = redactText((await fetched).map((p) => p.text).join("\n").trim());
     if (fetchedText) {
       perception.visibleText = `${perception.visibleText}\n${fetchedText}`.slice(0, MAX_VISIBLE_TEXT * 2);
     }

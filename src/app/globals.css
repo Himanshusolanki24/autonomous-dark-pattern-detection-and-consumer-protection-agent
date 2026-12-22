@@ -124,18 +124,22 @@ body {
    ───────────────────────────────────────────────────────── */
 
 :root:has(.app-dark) {
-  --background: #08090a;
-  --foreground: #f7f8f8;
+  --background: #101114;
+  --foreground: #f3f5f9;
   color-scheme: dark;
 
-  --color-background: #08090a;
-  --color-surface: #0d0e10;
-  --color-surface-raised: #121316;
-  --color-foreground: #f7f8f8;
-  --color-muted: #17181b;
-  --color-muted-foreground: #8a8f98;
-  --color-border: rgba(255, 255, 255, 0.08);
-  --color-border-strong: rgba(255, 255, 255, 0.16);
+  --font-geist-sans: var(--font-landing), var(--font-landing-rupee);
+  --font-geist-mono: var(--font-landing), var(--font-landing-rupee);
+  --font-space: var(--font-landing), var(--font-landing-rupee);
+
+  --color-background: #101114;
+  --color-surface: #191b20;
+  --color-surface-raised: #1f2228;
+  --color-foreground: #f3f5f9;
+  --color-muted: #23262d;
+  --color-muted-foreground: #a3a9b5;
+  --color-border: rgba(255, 255, 255, 0.07);
+  --color-border-strong: rgba(255, 255, 255, 0.24);
 
   --color-brand: #ffd54a;
   --color-brand-soft: rgba(255, 213, 74, 0.1);
@@ -156,13 +160,13 @@ body {
 
   /* Inverted neutral scale: light surfaces become dark, dark ink
      becomes light. Every existing zinc utility follows. */
-  --color-zinc-50: #101113;
-  --color-zinc-100: #16171a;
-  --color-zinc-200: #1f2125;
-  --color-zinc-300: #2c2e33;
-  --color-zinc-400: #6e727a;
-  --color-zinc-500: #8a8f98;
-  --color-zinc-600: #b6bac1;
+  --color-zinc-50: #1f2228;
+  --color-zinc-100: #262a31;
+  --color-zinc-200: #2f343d;
+  --color-zinc-300: #59606d;
+  --color-zinc-400: #979daa;
+  --color-zinc-500: #a3a9b5;
+  --color-zinc-600: #c9ced8;
   --color-zinc-700: #d2d5da;
   --color-zinc-800: #e8eaed;
   --color-zinc-900: #f7f8f8;
@@ -220,9 +224,32 @@ body {
 }
 
 :root:has(.app-dark) body {
-  background-image:
-    radial-gradient(1100px 540px at 8% -8%, rgba(255, 213, 74, 0.035), transparent 62%),
-    radial-gradient(900px 460px at 96% -4%, rgba(255, 255, 255, 0.02), transparent 58%);
+  background-image: none;
+}
+
+.app-dark .panel {
+  border: 0;
+  border-radius: 26px;
+  box-shadow: none;
+}
+
+/* A panel that warms up under the pointer. See components/ui/glow.tsx. */
+.app-dark .glow {
+  position: relative;
+  isolation: isolate;
+}
+.app-dark .glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(340px circle at var(--x, 50%) var(--y, 0), rgba(255, 176, 60, 0.13), transparent 70%);
+  opacity: 0;
+  transition: opacity 320ms;
+}
+.app-dark .glow:hover::before {
+  opacity: 1;
 }
 
 :root:has(.app-dark) ::selection {

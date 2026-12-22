@@ -9,6 +9,7 @@ import { join } from "node:path";
 import type { AgentState } from "../state";
 import type { NodeHandler, RuntimeContext } from "../graph";
 import { perceive } from "@/server/browser/perception";
+import { privateScreenshot } from "@/server/browser/private-screenshot";
 import { emitEvent } from "../events";
 import { recordOutcome } from "@/server/graph/neo4j";
 import { createAdminClient } from "@/server/supabase/admin";
@@ -60,7 +61,7 @@ export const verifyNode: NodeHandler = async (
   let proofPath: string | undefined;
   try {
     const name = `proof_${state.sessionId}_${Date.now()}.png`;
-    const png = await browser.page.screenshot({ type: "png" });
+    const png = await privateScreenshot(browser.page, { type: "png" });
 
     if (process.env.NEXT_PUBLIC_SUPABASE_URL) {
       const objectPath = `${state.userId}/${state.sessionId}/${name}`;

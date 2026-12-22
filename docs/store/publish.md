@@ -59,7 +59,7 @@ Use the exact answers in `docs/store/listing.md`:
 
 - **Single purpose:** detect dark patterns and hand subscription cancellation to
   the agent with human approval before the final action.
-- **Permission justifications:** storage, sidePanel, tabs, activeTab, and host
+- **Permission justifications:** storage, sidePanel, activeTab, scripting, and optional host
   permissions are each justified there.
 - **Data usage:** authentication information and website content are collected;
   web history, financial info, health, location, and personal communications are

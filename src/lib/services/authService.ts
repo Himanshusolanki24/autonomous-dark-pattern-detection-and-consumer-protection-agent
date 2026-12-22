@@ -10,7 +10,6 @@ export interface AuthUser {
 
 export interface AuthConfig {
   authRequired: boolean;
-  demoEnabled: boolean;
   appUrl: string | null;
 }
 
@@ -38,10 +37,6 @@ export async function register(
   name?: string
 ): Promise<AuthSessionResponse> {
   return api.post<AuthSessionResponse>("/api/auth/register", { email, password, name });
-}
-
-export async function demoSignIn(): Promise<AuthSessionResponse> {
-  return api.post<AuthSessionResponse>("/api/auth/demo");
 }
 
 export async function signOut(allDevices = false): Promise<void> {

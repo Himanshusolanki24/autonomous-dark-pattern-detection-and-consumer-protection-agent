@@ -32,7 +32,7 @@ function ConfidenceBar({ confidence, tone = "warning", className }: ConfidenceBa
           transition={{ type: "spring", stiffness: 90, damping: 18, delay: 0.15 }}
         />
       </div>
-      <span className="w-10 text-right font-mono text-[11px] font-medium tabular-nums text-muted-foreground">
+      <span className="w-10 text-right tabular-nums text-[13.5px] font-medium tabular-nums text-muted-foreground">
         {pct}%
       </span>
     </div>

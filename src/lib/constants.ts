@@ -91,12 +91,3 @@ export const STATUS_LABELS: Record<string, string> = {
   failed: "Failed",
   blocked: "Blocked",
 };
-
-/** Demo-mode service config. Uses a fictional service — not any real brand. */
-export const DEMO_SERVICE = {
-  service: "StreamFlow",
-  plan: "Premium Subscription",
-  price: "₹549 / month",
-  domain: "streamflow.example.com",
-  url: "/demo-target/account",
-};

@@ -87,29 +87,20 @@ Press **Save & continue**.
 ### Single purpose
 
 ```
-Detect manipulative dark patterns on web pages and let the user hand a subscription cancellation to the TrapKiller agent, with human approval before the final action.
+Detect manipulative dark patterns on web pages and help the user cancel a subscription in their own browser, with human approval before the final action.
 ```
 
 ### Permission justifications
 
-**storage** — Store the signed-in session token, the app address and the active
-run id locally so the popup and side panel stay in sync.
+**storage** — Store the signed-in session token, the app address, and the state and history of runs on this device.
 
-**sidePanel** — Show the run console in the Edge sidebar: live agent events, the
-pending approval, and stop/reject controls.
+**sidePanel** — Show the current step, the button waiting for approval, and the stop control beside the page.
 
-**tabs** — Read the active tab's title and URL when the user opens the popup or
-side panel, so the user can add that account page or start a run against it.
-Also used to open the run console in a tab when the browser refuses an automatic
-panel open.
+**activeTab** — Read the title, URL and text of the page the user opens the popup on, so they can check it once, add it as an account, or start a run.
 
-**activeTab** — Same active-page read, limited to the moment the user invokes the
-extension.
+**scripting** — Run the packaged detector on the page the user asked to check and on sites they have allowed, and press buttons for them during a cancellation they started.
 
-**Host permissions (`http://*/*`, `https://*/*`)** — Dark patterns appear on
-whatever subscription or billing page the user opens; a fixed host list would
-miss most services. The content script reads page text locally to draw badges.
-It sends nothing to the server unless the user adds the page or starts a run.
+**Optional host permissions (`http://*/*`, `https://*/*`)** — No site can be read at install. When the user turns on "Always check" or starts a cancellation, the browser asks for that one site. Access for a cancellation is removed when it ends. The wide pattern is only the set the user may choose from: dark patterns appear on whatever billing page they use, so a fixed list would miss most services. Page text is read locally and is not sent to the server.
 
 ### Remote code
 
@@ -123,7 +114,7 @@ Select the categories that match the declarations below:
 - **Authentication information:** yes — email and a password hash to create and
   secure the account.
 - **Website content:** yes — page text is analyzed locally; submitted page
-  content is processed when the user starts a scan or agent run.
+  content is processed when the user starts a scan in the web app.
 - **Personally identifiable information:** yes — the account email.
 - **Web history:** no — only the active tab's URL, when the user opens the
   extension.
@@ -174,12 +165,12 @@ TrapKiller is a dark-pattern detector and subscription cancellation assistant.
 TEST ACCOUNT
 1. Open https://autonomous-dark-pattern-detection-a.vercel.app and register a free account. No email verification is required.
 2. Open Connections in the sidebar and press "Create connection code".
-3. Load the extension, open the popup, paste the 8-character code and press Connect.
+3. Load the extension, open the popup, press "Accounts and settings", paste the 8-character code and press Connect.
 4. Visit https://autonomous-dark-pattern-detection-a.vercel.app/demo-target/account. The page shows two example dark patterns with badges.
-5. Press "Add this page" in the popup, then "Open side panel".
-6. In the side panel, start the cancellation for the saved account. The run reaches an approval screen; approve it to finish.
+5. Press "Cancel it for me" in the popup, then "Start" in the side panel, and allow the site.
+6. The run stops and shows the button it wants to press. Press "Yes, click it" to finish.
 
-No payment or real subscription is required. The demo target is served by the app itself. The extension scans page text locally; page content is sent to the app only after the user starts a scan or agent run.
+No payment or real subscription is required. The demo target is served by the app itself. The extension scans page text locally; only button names are sent, and only when the user asks for help.
 ```
 
 Certification can take up to seven business days. The dashboard status changes
